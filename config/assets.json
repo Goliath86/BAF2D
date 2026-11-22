@@ -973,7 +973,7 @@
       ]
     },
     "engine_jeep": {
-      "src": null,
+      "src": "assets/sounds/engine_jeep_1.mp3",
       "volume": 0.11,
       "loop": {
         "layers": [
@@ -982,6 +982,7 @@
           { "wave": "noise", "volume": 0.35 }
         ],
         "rpm": [1, 2.8],
+        "fileRpm": [0.9, 1.5],
         "lowpass": 420,
         "lowpassOpen": 2.6,
         "q": 2,

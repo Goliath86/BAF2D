@@ -306,7 +306,9 @@ export class AudioManager {
    *   rpm: [moltiplicatore della frequenza al minimo, a pieno regime],
    *   lowpass: Hz del filtro al minimo (si apre col regime, lowpassOpen = moltiplicatore a pieno regime),
    *   throb: { rate: [Hz al minimo, Hz a pieno regime], depth 0..1 } (pulsazione dei cilindri),
-   *   idle: volume relativo al minimo (0..1)
+   *   idle: volume relativo al minimo (0..1),
+   *   fileRpm: come rpm ma per la sorgente da file (playbackRate; default rpm): una registrazione accelerata
+   *     quanto gli oscillatori suonerebbe innaturale
    * }.
    * Restituisce { set(rpm 0..1, pos), stop() } oppure null se l'audio non è attivo o è muto.
    */
@@ -383,7 +385,7 @@ export class AudioManager {
       set(rpm, pos = null) {
         const t = ctx.currentTime;
         const r = Math.min(1, Math.max(0, rpm));
-        const [m0, m1] = L.rpm || [1, 2];
+        const [m0, m1] = (rate && L.fileRpm) || L.rpm || [1, 2];
         const mul = m0 + (m1 - m0) * r;
         for (const o of oscs) o.osc.frequency.setTargetAtTime(o.freq * mul, t, 0.08);
         if (rate) rate.setTargetAtTime(mul, t, 0.08);
