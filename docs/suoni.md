@@ -9,7 +9,7 @@ Aggiornato al 2026-11-15.
 
 ## Già con un file
 
-`shoot_rifle` (2 varianti), `shoot_shotgun`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`,
+`shoot_rifle` (2 varianti), `shoot_pistol`, `shoot_shotgun`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`,
 `reload_rifle`, `reload_shotgun`, `explosion_grenade` (granate e razzi). Musica: `menu` (`assets/music/menu_intro.mp3`).
 
 ## Mancanti
@@ -20,7 +20,6 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `shoot_pistol` | sparo della pistola | 2-3 varianti come il fucile | A |
 | `shoot_mg` | mitragliatrice della jeep | colpo singolo corto (ne spara molti al secondo) | B |
 | `shoot_rocket` | razzi di carro ed elicottero (`vehicle_rockets`) | partenza del razzo, diverso dal lanciarazzi a spalla | B |
 | `dry_fire` | grilletto a vuoto (caricatore vuoto) | clic secco, brevissimo | B |

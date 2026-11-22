@@ -729,8 +729,11 @@
       "placeholder": { "wave": "square", "freqStart": 900, "freqEnd": 180, "duration": 0.08 }
     },
     "shoot_pistol": {
-      "src": null,
+      "src": "assets/sounds/shoot_pistol_1.mp3",
+      "variantMode": "owner",
       "volume": 0.22,
+      "pitchJitter": 0.05,
+      "maxVoices": 6,
       "placeholder": { "wave": "square", "freqStart": 1300, "freqEnd": 300, "duration": 0.06 }
     },
     "shoot_shotgun": {
