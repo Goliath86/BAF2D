@@ -910,8 +910,9 @@
       ]
     },
     "shoot_mg": {
-      "src": null,
+      "src": "assets/sounds/shoot_mg_1.mp3",
       "volume": 0.24,
+      "pitchJitter": 0.05,
       "placeholder": [
         { "wave": "square", "freqStart": 700, "freqEnd": 120, "duration": 0.07 },
         { "wave": "noise", "duration": 0.05, "volume": 0.5 }
