@@ -43,3 +43,4 @@ Only **CC0 / public domain** sounds go here: they are committed to the repositor
 | shoot_mg_1.mp3 | TODO | TODO | CC0 |
 | shoot_rocket_1.mp3 | TODO | TODO | CC0 |
 | dry_fire_1.mp3 | TODO | TODO | CC0 |
+| reload_pistol_1.mp3 | TODO | TODO | CC0 |

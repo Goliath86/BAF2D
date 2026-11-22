@@ -779,7 +779,7 @@
       "placeholder": { "wave": "triangle", "freqStart": 700, "freqEnd": 250, "duration": 0.05, "at": [0.25, 0.9, 1.35] }
     },
     "reload_pistol": {
-      "src": null,
+      "src": "assets/sounds/reload_pistol_1.mp3",
       "volume": 0.2,
       "placeholder": { "wave": "triangle", "freqStart": 900, "freqEnd": 300, "duration": 0.04, "at": [0.2, 0.8] }
     },
