@@ -1108,7 +1108,7 @@
       "placeholder": { "wave": "triangle", "freqStart": 320, "freqEnd": 90, "duration": 0.07 }
     },
     "hit_flesh": {
-      "src": null,
+      "src": "assets/sounds/hit_flesh_1.mp3",
       "volume": 0.25,
       "placeholder": [
         { "wave": "noise", "duration": 0.05, "volume": 0.6 },
