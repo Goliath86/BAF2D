@@ -1044,8 +1044,10 @@
       "placeholder": { "wave": "square", "freqStart": 160, "freqEnd": 100, "duration": 0.08 }
     },
     "vehicle_explosion": {
-      "src": null,
+      "src": "assets/sounds/vehicle_explosion_1.mp3",
       "volume": 0.6,
+      "pitchJitter": 0.05,
+      "maxVoices": 3,
       "placeholder": [
         { "wave": "noise", "duration": 1.3 },
         { "wave": "sine", "freqStart": 90, "freqEnd": 25, "duration": 1.0, "volume": 1.5 },

@@ -10,7 +10,7 @@ Aggiornato al 2026-11-15.
 ## Già con un file
 
 `shoot_rifle` (2 varianti), `shoot_pistol`, `shoot_shotgun`, `shoot_mg`, `shoot_rocket`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`, `dry_fire`, `reload_pistol`, `reload_launcher`,
-`reload_rifle`, `reload_shotgun`, `explosion_grenade` (granate e razzi). Musica: `menu` (`assets/music/menu_intro.mp3`).
+`reload_rifle`, `reload_shotgun`, `explosion_grenade` (granate e razzi), `vehicle_explosion`. Musica: `menu` (`assets/music/menu_intro.mp3`).
 
 ## Mancanti
 
@@ -32,7 +32,6 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 |-------|--------|------|-----|
 | `grenade_throw` | lancio della granata | fruscio/sforzo, sicura che salta | B |
 | `grenade_bounce` | granata che rimbalza | tonfo metallico leggero | B |
-| `vehicle_explosion` | mezzo distrutto | più grossa e lunga della granata, con lamiere | B |
 
 ### Impatti dei colpi
 
