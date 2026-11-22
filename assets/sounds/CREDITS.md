@@ -56,4 +56,5 @@ Only **CC0 / public domain** sounds go here: they are committed to the repositor
 | grenade_bounce_1.mp3 | TODO | TODO | CC0 |
 | hit_ground_1.mp3 | TODO | TODO | CC0 |
 | hit_ground_2.mp3 | TODO | TODO | CC0 |
+| hit_metal_1.mp3 | TODO | TODO | CC0 |
 | vehicle_explosion_1.mp3 | TODO | TODO | CC0 |

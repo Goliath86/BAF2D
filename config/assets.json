@@ -957,7 +957,7 @@
       "placeholder": { "wave": "square", "freqStart": 260, "freqEnd": 180, "duration": 0.07, "at": [0.6, 2.2, 3.8, 5.4] }
     },
     "hit_metal": {
-      "src": null,
+      "src": "assets/sounds/hit_metal_1.mp3",
       "volume": 0.12,
       "placeholder": [
         { "wave": "triangle", "freqStart": 2400, "freqEnd": 1500, "duration": 0.09 },
