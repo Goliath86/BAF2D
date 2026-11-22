@@ -804,7 +804,7 @@
       "placeholder": { "wave": "triangle", "freqStart": 380, "freqEnd": 140, "duration": 0.05, "at": [0, 0.08] }
     },
     "grenade_throw": {
-      "src": null,
+      "src": "assets/sounds/grenade_throw_1.mp3",
       "volume": 0.08,
       "placeholder": { "wave": "noise", "duration": 0.12 }
     },
