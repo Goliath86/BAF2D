@@ -902,8 +902,9 @@
       ]
     },
     "shoot_rocket": {
-      "src": null,
+      "src": "assets/sounds/shoot_rocket_1.mp3",
       "volume": 0.3,
+      "pitchJitter": 0.05,
       "placeholder": [
         { "wave": "noise", "duration": 0.35 },
         { "wave": "sawtooth", "freqStart": 220, "freqEnd": 60, "duration": 0.3, "volume": 0.6 }
