@@ -809,7 +809,7 @@
       "placeholder": { "wave": "noise", "duration": 0.12 }
     },
     "grenade_bounce": {
-      "src": null,
+      "src": "assets/sounds/grenade_bounce_1.mp3",
       "volume": 0.12,
       "placeholder": { "wave": "triangle", "freqStart": 1200, "freqEnd": 600, "duration": 0.04 }
     },
