@@ -952,7 +952,7 @@
       "placeholder": { "wave": "square", "freqStart": 600, "freqEnd": 300, "duration": 0.05, "at": [0.4, 2.4, 2.6] }
     },
     "reload_pods": {
-      "src": null,
+      "src": "assets/sounds/reload_pods_1.mp3",
       "volume": 0.18,
       "placeholder": { "wave": "square", "freqStart": 260, "freqEnd": 180, "duration": 0.07, "at": [0.6, 2.2, 3.8, 5.4] }
     },
