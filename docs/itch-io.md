@@ -34,121 +34,30 @@ In the itch.io editor, switch the description field to **HTML** (the `<>` button
 ```html
 <h2>Capture the flag. Hold the line. Bring a rocket launcher.</h2>
 
-<p><strong>BAF2D</strong> is a fast top-down shooter in crisp pixel art. Two teams, a handful of flags and a pool of
-tickets: capture and hold the flags, and make every enemy death count. <strong>The team that runs out of tickets
-loses.</strong></p>
+<p><strong>BAF2D</strong> is a fast top-down shooter in crisp pixel art. Take the flags, hold them, and drain the
+enemy's tickets before they drain yours. Up to 8 vs 8 against smart bots that take cover, flank, throw grenades and
+drive tanks.</p>
 
-<p>You fight alongside (and against) AI soldiers that take cover, peek around corners, flank in pairs, throw grenades,
-pick up better weapons and jump into vehicles. Every match feeds your career: score points, earn
-<strong>medals</strong>, climb <strong>18 ranks from Private to General</strong> and unlock new gear for
-<strong>your own soldier</strong>.</p>
-
-<hr>
-
-<h3>Features</h3>
 <ul>
-  <li><strong>Boot camp.</strong> New to the game? A drill sergeant takes you through 13 exercises on the training
-    ground: firing range, grenades, rocket launcher, flags, driving a jeep and a timed assault course. Pass them all
-    to earn the <em>Basic training</em> medal.</li>
-  <li><strong>Three difficulty levels.</strong> Recruit, Soldier or Veteran: choose how sharp the enemy bots are
-    when they fight you.</li>
-  <li><strong>Capture the Flag with tickets.</strong> Raise your flag in contested zones: flags you hold drain the
-    enemy's tickets, and every death costs your team one. Pick the ticket count before each match.</li>
-  <li><strong>Five large maps.</strong> The industrial <em>Test Arena</em>, <em>Crossroads</em> with its two
-    avenues crossing at the centre, <em>Desert Village</em>: a windswept map with a ruined village, an oasis with
-    palms, dry-stone walls and wide dirt roads built for vehicles, <em>Countryside</em>: green farmland between
-    two zig-zag trench lines with sandbag parapets, hedgerows, orchards, shell craters and a farmhouse in the middle,
-    and <em>Millstream Valley</em>: a river with two bridges for the tanks, footbridges, a village on each bank and a
-    ruined mill on the island. Every map is symmetric, has no dead ends and its own story told in the briefing.</li>
-  <li><strong>Day, dusk or night, rain or fog.</strong> Pick the time of day and the weather for every match, or let
-    the light fade from day to night as you fight. At night the battlefield is lit only by muzzle flashes,
-    explosions, burning wrecks, torches and lamps, and vehicles drive with their headlights on. Rain fills puddles
-    that ripple under the drops; morning fog rolls across the fields in thick banks.</li>
-  <li><strong>A battlefield that remembers.</strong> Explosions throw up a fireball, a dust shockwave and chunks of
-    earth, then leave smouldering craters and fires that burn for a while. Tanks and jeeps leave track marks, spent
-    casings pile up where the fighting was hardest, and damaged vehicles lose panels and catch fire.</li>
-  <li><strong>Destructible maps.</strong> Crates, fences, hay bales, hedges, sandbags and walls crack and give way
-    under fire: bullets chew through light cover, rockets breach brick and stone, tanks drive straight through
-    fences and sandbags. Every firefight reshapes the battlefield.</li>
-  <li><strong>Your squad.</strong> Three bot teammates follow you in formation: send them to attack or defend a flag
-    with one key, or call them back. When you fall, pick where to redeploy on a tactical map: your base, a safe
-    flag or a squadmate.</li>
-  <li><strong>Vehicles.</strong> Drive a fast <strong>jeep</strong> with a mounted machine gun or a heavy
-    <strong>rocket tank</strong>, or take to the air in an <strong>attack helicopter</strong> with a chin cannon and
-    rocket pods that flies over walls and trees. Armour shrugs off small arms fire: bring a rocket launcher or
-    grenades. Ramming enemies works too.</li>
-  <li><strong>Weapons.</strong> Assault rifle, shotgun, pistol, frag grenades, and a shoulder-fired
-    <strong>rocket launcher</strong> you carry next to your main gun. Ammunition is limited: scavenge it from fallen
-    soldiers, resupply at your flags or grab an ammo crate. Fallen soldiers drop their weapons and grenades; map
-    pickups respawn.</li>
-  <li><strong>Squad AI.</strong> Bots move in pairs and spread across the flags, use cover, suppress, flank, dodge
-    grenades, go and fetch a rocket launcher when enemy armour shows up, and drive vehicles to the flags. Up to
-    8 vs 8.</li>
-  <li><strong>Gunfeel.</strong> Hit markers on the crosshair (with a distinct kill confirm), red arcs that show where
-    incoming fire comes from, a dynamic crosshair (or one of four other styles), optional damage numbers and recoil
-    that rewards short bursts. A tactical minimap and arrows at the screen edge keep you oriented.</li>
-  <li><strong>Career and ranks.</strong> Points for kills, assists, defending, capturing and destroying vehicles. Your
-    rank is saved in the browser and grows from match to match, with a promotion screen when you rank up.</li>
-  <li><strong>Medals.</strong> 17 feats to earn: double and triple kills, killing sprees, grenade and rocket kills,
-    tank buster, roadkill, long shot, revenge, MVP, untouchable, basic training... each with its own pixel-art medal,
-    bonus points and a place in your collection.</li>
-  <li><strong>Your soldier.</strong> Pick your call sign and starting weapon, then dress your soldier: camo,
-    tactical vest, headgear, eyewear, beard, gloves, boots, headset, shemagh, knee pads, all shown on a full-body
-    pixel-art portrait. New camos and gear unlock as you rank up.</li>
-  <li><strong>Map editor.</strong> Build your own maps on desktop: tiles, flags, team bases, pickups, vehicles,
-    decorations and weather, with symmetry tools and a check for dead ends. Save them as JSON and test them in the
-    game with one click.</li>
-  <li><strong>Desktop and mobile.</strong> Play in the browser with keyboard and mouse or twin virtual sticks on touch
-    screens (landscape), or download the <strong>Windows version</strong>.</li>
-  <li><strong>English and Italian.</strong></li>
+  <li><strong>Five maps that break apart</strong>: walls crumble, tanks crush sandbags, craters stay.</li>
+  <li><strong>Jeeps, tanks and attack helicopters</strong>, plus a rocket launcher to bring them down.</li>
+  <li><strong>Your own squad</strong> to send after any flag with a single key.</li>
+  <li><strong>Day, night, rain or fog</strong>: at night only muzzle flashes and fires light the way.</li>
+  <li><strong>18 ranks, 17 medals</strong> and gear to unlock for the soldier you dress yourself.</li>
+  <li><strong>Training</strong> with a drill sergeant, three difficulty levels and a <strong>map editor</strong>.</li>
 </ul>
 
-<hr>
+<p>Plays in the browser on desktop and on phones (twin sticks, landscape), or download it for Windows.
+English and Italian.</p>
 
 <h3>Controls</h3>
-<table>
-  <thead>
-    <tr><th>Action</th><th>Keyboard &amp; mouse</th><th>Touch (landscape)</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Move</td><td>WASD / arrow keys</td><td>Left stick</td></tr>
-    <tr><td>Sprint</td><td>Shift</td><td>Push the left stick all the way</td></tr>
-    <tr><td>Aim</td><td>Mouse</td><td>Right stick</td></tr>
-    <tr><td>Fire</td><td>Left click / Space</td><td>Push the right stick past the dashed ring</td></tr>
-    <tr><td>Reload</td><td>R</td><td>Reload button</td></tr>
-    <tr><td>Throw grenade</td><td>G</td><td>Grenade button</td></tr>
-    <tr><td>Pick up weapon / get in or out of a vehicle</td><td>E (or F)</td><td>Button that appears when available</td></tr>
-    <tr><td>Switch weapon (rocket launcher)</td><td>Q</td><td>Swap button (with two weapons)</td></tr>
-    <tr><td>Squad order (flag under the crosshair / follow me)</td><td>T</td><td>Order button (nearest flag)</td></tr>
-    <tr><td>Pause</td><td>Esc / P</td><td>Pause button</td></tr>
-  </tbody>
-</table>
-<p><em>In a vehicle:</em> <strong>W</strong>/<strong>S</strong> accelerate and brake/reverse, <strong>A</strong>/<strong>D</strong>
-steer (on touch, push the left stick where you want to go); aim to turn the turret, fire for the machine gun,
-<strong>G</strong> for rockets, <strong>R</strong> to reload. <em>In the helicopter:</em> <strong>WASD</strong> flies in
-any direction and the nose follows your aim; <strong>E</strong> lands and gets you out (on open ground only).
-Keys can be remapped in Options, where you can also turn on <strong>auto reload</strong>.</p>
+<p><strong>WASD</strong> move · <strong>Mouse</strong> aim and fire · <strong>Shift</strong> sprint ·
+<strong>R</strong> reload · <strong>G</strong> grenade · <strong>E</strong> pick up / get in a vehicle ·
+<strong>Q</strong> switch weapon · <strong>T</strong> squad order · <strong>Esc</strong> pause.<br>
+Keys can be changed in Options. First time? Start with <em>Training</em>.</p>
 
-<hr>
-
-<h3>Notes</h3>
-<ul>
-  <li>First time here? Start with <em>Training</em> from the main menu.</li>
-  <li>Progress (rank, medals, your soldier, settings) is stored in your browser's local storage.</li>
-  <li>The main menu runs a live thermal-camera drone feed over a city at war.</li>
-  <li>On phones, play in landscape: the game asks for fullscreen on the first tap. Graphics quality switches to
-    <em>Low</em> automatically on touch devices; you can change it in Options.</li>
-  <li>All graphics are drawn in code, pixel by pixel. Weapons, explosions and the menu music use public-domain (CC0)
-    recordings; the other effects are synthesized in code. About 5&nbsp;MB to download.</li>
-  <li>Windows version: unzip and run <code>BAF2D.exe</code> (Windows 10/11, 64-bit, uses the WebView2 runtime built into
-    Windows). Progress is saved on your PC, separately from the browser version.</li>
-</ul>
-
-<h3>Credits</h3>
-<p>Made with plain JavaScript and HTML5 Canvas, no engine or libraries.<br>
-Sound effects and music: public domain (CC0), see <code>assets/sounds/CREDITS.md</code> and
-<code>assets/music/CREDITS.md</code>.<br>
-Source code licensed under the GNU GPL v3.</p>
+<p><em>Everything is drawn in code, pixel by pixel. Sounds and music: public domain (CC0). Made in plain JavaScript,
+no engine. Source code under GNU GPL v3.</em></p>
 ```
 
 ## Details (Metadata)
