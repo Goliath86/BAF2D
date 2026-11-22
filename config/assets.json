@@ -799,7 +799,7 @@
       "placeholder": { "wave": "triangle", "freqStart": 900, "freqEnd": 450, "duration": 0.04, "at": [0, 0.09] }
     },
     "mag_drop": {
-      "src": null,
+      "src": "assets/sounds/mag_drop_1.mp3",
       "volume": 0.14,
       "placeholder": { "wave": "triangle", "freqStart": 380, "freqEnd": 140, "duration": 0.05, "at": [0, 0.08] }
     },
