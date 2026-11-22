@@ -794,7 +794,7 @@
       "placeholder": { "wave": "triangle", "freqStart": 4200, "freqEnd": 3400, "duration": 0.03, "at": [0, 0.07] }
     },
     "casing_shell": {
-      "src": null,
+      "src": "assets/sounds/casing_shell_1.mp3",
       "volume": 0.08,
       "placeholder": { "wave": "triangle", "freqStart": 900, "freqEnd": 450, "duration": 0.04, "at": [0, 0.09] }
     },
