@@ -1103,7 +1103,7 @@
       "placeholder": { "wave": "noise", "duration": 0.04 }
     },
     "hit_wood": {
-      "src": null,
+      "src": "assets/sounds/hit_wood_1.mp3",
       "volume": 0.2,
       "placeholder": { "wave": "triangle", "freqStart": 320, "freqEnd": 90, "duration": 0.07 }
     },
