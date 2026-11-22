@@ -1,4 +1,4 @@
-# BAF2D — itch.io page (v1.5.6)
+# BAF2D — itch.io page (v1.5.7)
 
 Copy each block into the matching field of the itch.io "Edit game" page.
 
@@ -15,8 +15,8 @@ Top-down pixel-art capture the flag in sun, rain, fog or darkness: boot camp tra
 ## Classification / Kind of project
 
 - Classification: **Games**
-- Kind of project: **HTML** (upload `dist/BAF2D-1.5.6-html5.zip`, tick "This file will be played in the browser")
-- Second upload: `dist/BAF2D-1.5.6-windows.zip`, platform **Windows** (downloadable, not played in the browser).
+- Kind of project: **HTML** (upload `dist/BAF2D-1.5.7-html5.zip`, tick "This file will be played in the browser")
+- Second upload: `dist/BAF2D-1.5.7-windows.zip`, platform **Windows** (downloadable, not played in the browser).
   Name it "BAF2D for Windows (64-bit)".
 - Release status: **Released**
 
@@ -139,7 +139,7 @@ Keys can be remapped in Options, where you can also turn on <strong>auto reload<
   <li>On phones, play in landscape: the game asks for fullscreen on the first tap. Graphics quality switches to
     <em>Low</em> automatically on touch devices; you can change it in Options.</li>
   <li>All graphics are drawn in code, pixel by pixel. Weapons, explosions and the menu music use public-domain (CC0)
-    recordings; the other effects are synthesized in code. About 4.7&nbsp;MB to download.</li>
+    recordings; the other effects are synthesized in code. About 5&nbsp;MB to download.</li>
   <li>Windows version: unzip and run <code>BAF2D.exe</code> (Windows 10/11, 64-bit, uses the WebView2 runtime built into
     Windows). Progress is saved on your PC, separately from the browser version.</li>
 </ul>
@@ -190,6 +190,29 @@ Source code licensed under the GNU GPL v3.</p>
   `soldier_unlocks.png` (still valid, use them if you want more), `leaderboard.png` (superseded by `match_end.png`),
   `editor.png` (superseded by `map_editor.png`), and the pre-1.4 battle shots `oasis_battle.png`,
   `crossroads_firefight.png`, `promotion.png`, `apache_rocket.png` (older graphics).
+
+## Release notes (devlog) — v1.5.7
+
+Title: **BAF2D 1.5.7 — More real sounds**
+
+Type: Update. Attach `desert_explosion.png` (cover of the post) and `apache_strike.png`.
+
+A small update for your ears: seven more sounds have moved from synthesized beeps to real recordings (all public
+domain, CC0).
+
+**New sounds**
+- The **pistol** finally sounds like a pistol, both when it fires and when you reload it.
+- The **jeep's machine gun** has its own rattle, and the **rockets** fired by tanks and helicopters have a proper
+  launch whoosh, different from the shoulder-fired rocket launcher.
+- The **rocket launcher reload** has a sound of its own.
+- Pull the trigger on an empty magazine and you'll hear a dry **click**.
+- **Destroyed vehicles** now go up with a big, long explosion, much heavier than a grenade.
+
+Like the other recordings, every shot gets a slight random pitch change so repeated sounds don't feel fake.
+Impacts, engines, footsteps and grenade bounces are still synthesized for now: more are coming.
+
+The browser download is about 5 MB. Your rank, medals and soldier carry over as always. Let me know in the
+comments how the new sounds feel!
 
 ## Release notes (devlog) — v1.5.6
 

@@ -3,6 +3,13 @@
 All notable changes to BAF2D. Versions follow [semantic versioning](https://semver.org/); the current version is
 in `config/game.json` (`version`) and shown at the bottom of the main menu panel.
 
+## [1.5.7] — 2026-11-22
+
+### Added
+- **More real sound effects** (all CC0): the pistol shot and reload, the jeep's machine gun, the rockets fired by
+  tanks and helicopters, the rocket launcher reload, the click of an empty magazine and a new, much bigger
+  explosion when a vehicle is destroyed. Like the others, they get a small random pitch change.
+
 ## [1.5.6] — 2026-11-15
 
 ### Added
@@ -23,6 +30,8 @@ in `config/game.json` (`version`) and shown at the bottom of the main menu panel
 ### Changed
 - Rockets now explode with the same sound as grenades.
 - The download is bigger (about 4.7 MB instead of 0.75 MB) because of the music and sound files.
+
+## [1.5.5] — 2026-11-15
 
 ### Added
 - **Training** (main menu → *Training*): a drill sergeant takes you through 13 exercises on a new training ground:
