@@ -947,7 +947,7 @@
       ]
     },
     "reload_mg": {
-      "src": null,
+      "src": "assets/sounds/reload_mg_1.mp3",
       "volume": 0.18,
       "placeholder": { "wave": "square", "freqStart": 600, "freqEnd": 300, "duration": 0.05, "at": [0.4, 2.4, 2.6] }
     },
