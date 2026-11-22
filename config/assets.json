@@ -750,8 +750,9 @@
       "placeholder": { "wave": "sawtooth", "freqStart": 320, "freqEnd": 45, "duration": 0.6 }
     },
     "dry_fire": {
-      "src": null,
+      "src": "assets/sounds/dry_fire_1.mp3",
       "volume": 0.18,
+      "pitchJitter": 0.04,
       "placeholder": { "wave": "square", "freqStart": 2400, "freqEnd": 1800, "duration": 0.02 }
     },
     "hit_marker": {
