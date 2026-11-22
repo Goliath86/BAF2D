@@ -9,7 +9,7 @@ Aggiornato al 2026-11-15.
 
 ## Già con un file
 
-`shoot_rifle` (2 varianti), `shoot_pistol`, `shoot_shotgun`, `shoot_mg`, `shoot_rocket`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`, `dry_fire`, `reload_pistol`,
+`shoot_rifle` (2 varianti), `shoot_pistol`, `shoot_shotgun`, `shoot_mg`, `shoot_rocket`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`, `dry_fire`, `reload_pistol`, `reload_launcher`,
 `reload_rifle`, `reload_shotgun`, `explosion_grenade` (granate e razzi). Musica: `menu` (`assets/music/menu_intro.mp3`).
 
 ## Mancanti
@@ -20,7 +20,6 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `reload_launcher` | ricarica del lanciarazzi | entro 2,4 s | C |
 | `reload_mg` | ricarica della mitragliatrice dei mezzi | entro 3,2 s | C |
 | `reload_pods` | ricarica dei razzi dei mezzi | entro 6 s | C |
 | `casing_brass` | bossolo di fucile/pistola che tocca terra | tintinnio metallico, varianti | B |

@@ -939,7 +939,7 @@
       ]
     },
     "reload_launcher": {
-      "src": null,
+      "src": "assets/sounds/reload_launcher_1.mp3",
       "volume": 0.18,
       "placeholder": [
         { "wave": "square", "freqStart": 300, "freqEnd": 200, "duration": 0.05, "at": [0.3] },
