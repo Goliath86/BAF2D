@@ -47,4 +47,7 @@ Only **CC0 / public domain** sounds go here: they are committed to the repositor
 | reload_launcher_1.mp3 | TODO | TODO | CC0 |
 | reload_mg_1.mp3 | TODO | TODO | CC0 |
 | reload_pods_1.mp3 | TODO | TODO | CC0 |
+| casing_brass_1.mp3 | TODO | TODO | CC0 |
+| casing_brass_2.mp3 | TODO | TODO | CC0 |
+| casing_brass_3.mp3 | TODO | TODO | CC0 |
 | vehicle_explosion_1.mp3 | TODO | TODO | CC0 |

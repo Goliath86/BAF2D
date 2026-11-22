@@ -10,7 +10,7 @@ Aggiornato al 2026-11-22.
 ## Già con un file
 
 `shoot_rifle` (2 varianti), `shoot_pistol`, `shoot_shotgun`, `shoot_mg`, `shoot_rocket`, `shoot_launcher`, `shoot_tank_mg`, `shoot_helicopter_mg`, `dry_fire`, `reload_pistol`, `reload_launcher`,
-`reload_rifle`, `reload_shotgun`, `reload_mg`, `reload_pods`, `explosion_grenade` (granate e razzi), `vehicle_explosion`. Musica: `menu` (`assets/music/menu_intro.mp3`).
+`reload_rifle`, `reload_shotgun`, `reload_mg`, `reload_pods`, `casing_brass` (3 varianti), `explosion_grenade` (granate e razzi), `vehicle_explosion`. Musica: `menu` (`assets/music/menu_intro.mp3`).
 
 ## Mancanti
 
@@ -20,7 +20,6 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `casing_brass` | bossolo di fucile/pistola che tocca terra | tintinnio metallico, varianti | B |
 | `casing_shell` | bossolo del fucile a pompa che tocca terra | più sordo (plastica) | C |
 | `mag_drop` | caricatore che cade in ricarica | tonfo di metallo sul terreno | C |
 
