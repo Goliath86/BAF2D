@@ -171,13 +171,16 @@ export class Squad {
     const pairRadius = cfg.pairRadius ?? 500;
 
     // 0. squadra del giocatore (unit.playerSquad): un gruppo fisso che segue i suoi ordini (game.squadOrder):
-    //    "follow" = lo segue (se è vivo), "flag" = bandiera indicata; senza ordine valido si pianifica come gli altri
-    const mine = active.filter((b) => b.unit.playerSquad);
-    const free = new Set(active.filter((b) => !b.unit.playerSquad));
+    //    "follow" = lo segue (se è vivo), "flag" = bandiera indicata; senza ordine valido si pianifica come gli altri.
+    //    "auto" (iniziativa libera, ordine di partenza) = nessun gruppo fisso: i compagni sono bot come gli altri
+    //    (coppie, bandiere da prendere o difendere, mezzi), così la squadra non resta ferma col giocatore
+    const order = game.squadOrder || { type: 'auto' };
+    const auto = order.type === 'auto';
+    const mine = auto ? [] : active.filter((b) => b.unit.playerSquad);
+    const free = new Set(active.filter((b) => auto || !b.unit.playerSquad));
     const groups = [];
     let squadGroup = null;
     if (mine.length) {
-      const order = game.squadOrder || { type: 'follow' };
       const leader = game.player;
       squadGroup = { members: mine, flag: null, bias: this.squadBias || (this.squadBias = {}), playerSquad: true, follow: null };
       if (order.type === 'flag' && flags.includes(order.flag)) squadGroup.flag = order.flag;

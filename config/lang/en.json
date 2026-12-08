@@ -202,6 +202,7 @@
   },
   "squad": {
     "follow": "Squad: follow me",
+    "auto": "Squad: use your initiative",
     "attack": "Squad: attack {flag}",
     "defend": "Squad: defend {flag}"
   },

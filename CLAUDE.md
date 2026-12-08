@@ -269,9 +269,11 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   `_updateRespawn` aspetta la conferma (anche finito `respawnDelay`), poi `_deployPoint` (fallback
   `_defaultDeploy` = bandiera più vicina al punto della morte). Senza `onDeployOpen` (dimostrativa) rientro automatico.
 - Squadra del giocatore (`game.json -> squad`, `size` lui compreso): `slot.playerSquad` / `unit.playerSquad` sui primi
-  compagni bot. `game.squadOrder` = `{ type: 'follow' }` | `{ type: 'flag', flag }` (azione `squadOrder`, T / pulsante
-  touch: su desktop la bandiera sotto il mirino, su touch la più vicina; stessa bandiera = seguitemi) ->
-  `Squad.plan` fa un gruppo fisso (`playerSquad`, `follow` = giocatore o `flag`), `squad.replan()`;
+  compagni bot. `game.squadOrder` = `{ type: 'auto' }` (iniziativa libera, ordine di partenza `squad.defaultOrder`:
+  in `Squad.plan` i compagni sono bot liberi come gli altri, niente gruppo fisso) | `{ type: 'follow' }` |
+  `{ type: 'flag', flag }` (azione `squadOrder`, T / pulsante touch: su desktop la bandiera sotto il mirino, altrimenti
+  o di nuovo la stessa bandiera seguitemi <-> iniziativa libera; su touch giro auto -> bandiera più vicina -> follow
+  -> auto) -> `Squad.plan` fa un gruppo fisso (`playerSquad`, `follow` = giocatore o `flag`), `squad.replan()`;
   `BotBrain._followTick` = formazione dietro al giocatore (`bots.ai.squadFollow`), chi segue non sale sui mezzi.
   Segni verdi sopra i compagni (`_drawSquadMarks`).
 - HUD del fronte: minimappa (`hud.minimap`, sotto l'arma: carta tattica `Hud._miniTexture` = colore medio per

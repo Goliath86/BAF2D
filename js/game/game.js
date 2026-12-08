@@ -149,7 +149,7 @@ export class Game {
 
     // squadra del giocatore (game.json -> squad): compagni bot che seguono i suoi ordini; ordine attuale
     this.squadCfg = config.squad || {};
-    this.squadOrder = { type: 'follow' };
+    this.squadOrder = { type: this.squadCfg?.defaultOrder || 'auto' };
     // elenco delle uccisioni (HUD): { killer, kTeam, victim, vTeam, how, mine, age }
     this.killFeed = [];
     this.deathSpots = [];
@@ -267,7 +267,7 @@ export class Game {
     if (this.respawn) this.onDeployClose?.();
     this.respawn = null; // { time, delay, x, y, choice, confirmed } mentre il giocatore è morto
     this.ended = null; // { time, shown, outcome } a partita finita
-    this.squadOrder = { type: 'follow' };
+    this.squadOrder = { type: this.squadCfg.defaultOrder || 'auto' }; // iniziativa libera: la squadra non aspetta
     this.killFeed = [];
     this.deathSpots = []; // { x, y, team } dei caduti (illustrazione di fine partita)
     this._spawnBots();
@@ -1378,16 +1378,26 @@ export class Game {
       }
     }
     const o = this.squadOrder;
-    if (target && !(o.type === 'flag' && o.flag === target)) this.squadOrder = { type: 'flag', flag: target };
-    else this.squadOrder = { type: 'follow' };
+    const sameFlag = o.type === 'flag' && o.flag === target;
+    if (input.mode === 'desktop' && input.mouse.seen) {
+      // mirino su una bandiera = quella; altrimenti (o di nuovo la stessa) seguitemi <-> iniziativa libera
+      if (target && !sameFlag) this.squadOrder = { type: 'flag', flag: target };
+      else this.squadOrder = { type: o.type === 'follow' ? 'auto' : 'follow' };
+    } else {
+      // touch: iniziativa libera -> bandiera più vicina -> seguitemi -> iniziativa libera
+      if (o.type === 'auto' && target) this.squadOrder = { type: 'flag', flag: target };
+      else if (o.type === 'flag') this.squadOrder = { type: 'follow' };
+      else this.squadOrder = { type: 'auto' };
+    }
     this.squads[this.playerTeam]?.replan();
     this.hud.notify(this._orderText(), this.squadCfg.color);
     if (this.squadCfg.orderSound) this.audio.play(this.squadCfg.orderSound);
   }
 
-  /** Testo dell'ordine attuale: "Squadra: seguitemi" / "attaccate B" / "difendete B". */
+  /** Testo dell'ordine attuale: "Squadra: seguitemi" / "iniziativa libera" / "attaccate B" / "difendete B". */
   _orderText() {
     const o = this.squadOrder;
+    if (o.type === 'auto') return this.i18n.t('squad.auto');
     if (o.type !== 'flag') return this.i18n.t('squad.follow');
     const key = o.flag.owner === this.playerTeam && o.flag.progress >= 1 ? 'squad.defend' : 'squad.attack';
     return this.i18n.t(key, { flag: o.flag.id });

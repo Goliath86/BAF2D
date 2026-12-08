@@ -1048,6 +1048,33 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await assertSane('dopo il rientro');
   });
 
+  it('squadra del giocatore: parte con iniziativa libera (va sulle bandiere da sola), gli ordini cambiano a giro', async () => {
+    await openGame();
+    await T(`start('crossroads', { allies: 3, enemies: 3, team: 'blue' })`);
+    assert.equal(await ev('BAF2D.squadOrder.type'), game.squad.defaultOrder, 'ordine di partenza');
+    // giocatore fermo alla base: i compagni di squadra non lo aspettano
+    await T('step(40)');
+    const r = await ev(`(() => { const g = BAF2D, p = g.player;
+      const d = g.bots.filter((b) => b.playerSquad && b.unit && !b.unit.dead).map((b) => Math.hypot(b.unit.x - p.x, b.unit.y - p.y));
+      return { far: d.filter((x) => x > 200).length, alive: d.length,
+        owned: g.ctf.flags.filter((f) => f.owner === 'blue').length }; })()`);
+    assert.ok(r.alive === 0 || r.far >= Math.ceil(r.alive / 2), `la squadra è rimasta col giocatore fermo: ${JSON.stringify(r)}`);
+    assert.ok(r.owned >= 1, `la squadra del giocatore non ha preso bandiere: ${JSON.stringify(r)}`);
+    // su touch T fa il giro: iniziativa libera -> bandiera più vicina -> seguitemi -> iniziativa libera
+    await ev(`BAF2D_MENU.input._setMode('touch')`);
+    const cycle = await ev(`(() => { const g = BAF2D, out = [];
+      g.squadOrder = { type: 'auto' };
+      for (let i = 0; i < 3; i++) { g._issueOrder(); out.push(g.squadOrder.type); }
+      return out; })()`);
+    assert.deepEqual(cycle, ['flag', 'follow', 'auto'], 'giro degli ordini su touch');
+    // con "seguitemi" i compagni tornano dal giocatore
+    await ev(`BAF2D.squadOrder = { type: 'follow' }; BAF2D.squads[BAF2D.playerTeam].replan(); true`);
+    await T('step(1)');
+    const follow = await ev(`BAF2D.squads[BAF2D.playerTeam].groups.some((g) => g.playerSquad && g.follow === BAF2D.player)`);
+    assert.ok(follow, 'con "seguitemi" la squadra non segue il giocatore');
+    await assertSane('squadra');
+  });
+
   it('mezzi: si sale con E, si guida con W, si scende con E', async () => {
     await openGame();
     await T(`start('desert', { allies: 0, enemies: 0 })`);

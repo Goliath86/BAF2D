@@ -477,6 +477,7 @@
 
   "squad": {
     "size": 4,
+    "defaultOrder": "auto",
     "color": "#7cf07c",
     "spawnDistance": [10, 20],
     "orderPick": 24,

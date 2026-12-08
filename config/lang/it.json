@@ -202,6 +202,7 @@
   },
   "squad": {
     "follow": "Squadra: seguitemi",
+    "auto": "Squadra: iniziativa libera",
     "attack": "Squadra: attaccate {flag}",
     "defend": "Squadra: difendete {flag}"
   },
