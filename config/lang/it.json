@@ -97,6 +97,11 @@
       "name": "Valle del Mulino",
       "description": "Una valle boscosa tagliata in due da un fiume a serpentina: due ponti per i mezzi, due passerelle, un villaggio su ogni sponda e il mulino in rovina sull'isola al centro.",
       "story": "Il fiume del Mulino è l'ultima barriera naturale prima della pianura, e i suoi ponti sono l'unico passaggio per i carri. Il genio aveva l'ordine di farli saltare; l'ordine non è mai arrivato. Ora i due eserciti corrono verso il fiume, e il vecchio mulino sull'isola sorveglia ogni attraversamento."
+    },
+    "wetlands": {
+      "name": "Delta dei Canneti",
+      "description": "Un enorme delta piatto: paludi di canne, strade sugli argini e ponti di assi tra il porto sulla costa e il villaggio su palafitte. Sette bandiere, mezzi ed elicotteri per entrambe le parti.",
+      "story": "Da quando la diga a monte è passata di mano, il delta si allaga un canale alla volta. Il porto è l'unica via per i rifornimenti dal mare, il villaggio su palafitte tiene le strade del nord, e in mezzo ci sono chilometri di canneti dove un plotone intero può sparire. Chi tiene l'isola della moschea controlla ogni attraversamento del delta."
     }
   },
   "options": {

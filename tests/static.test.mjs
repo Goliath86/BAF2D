@@ -387,7 +387,8 @@ describe('livelli', () => {
       const walk = walkGrid(level, assets);
       const asym = [];
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (walk[y][x] !== walk[H - 1 - y][W - 1 - x]) asym.push(`${x},${y}`);
-      assert.deepEqual(asym.slice(0, 5), [], 'mappa non simmetrica (rotazione di 180°)');
+      // `asymmetric: true` nel livello = mappa volutamente non simmetrica (es. il delta), bilanciata a mano
+      if (!level.asymmetric) assert.deepEqual(asym.slice(0, 5), [], 'mappa non simmetrica (rotazione di 180°)');
       const res = checkGrid(walk);
       assert.equal(res.unreachable, 0, 'celle percorribili irraggiungibili');
       assert.deepEqual(res.deadEnds.map((d) => `${d.x},${d.y} (largo ${d.scale}, profondo ${d.depth})`), [], 'vicoli ciechi');

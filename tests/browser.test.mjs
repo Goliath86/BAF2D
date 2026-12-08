@@ -84,7 +84,12 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     };
     // le anteprime ricche arrivano una alla volta e cambiano i pixel della card
     const before = await ev(`document.querySelector('.map-card[data-level="desert"] canvas').toDataURL()`);
-    assert.ok(await until(`document.querySelectorAll('.map-card.rich').length === ${game.levels.length}`), 'anteprime ricche non arrivate');
+    // tempo proporzionale alle celle di tutte le mappe (il delta è grande 10 volte il deserto)
+    const cells = game.levels.reduce((s, l) => {
+      const m = JSON.parse(fs.readFileSync(path.join(ROOT, l.file), 'utf8')).map;
+      return s + m.length * m[0].length;
+    }, 0);
+    assert.ok(await until(`document.querySelectorAll('.map-card.rich').length === ${game.levels.length}`, Math.max(20000, cells * 1.5)), 'anteprime ricche non arrivate');
     const after = await ev(`document.querySelector('.map-card[data-level="desert"] canvas').toDataURL()`);
     assert.notEqual(before, after, "l'anteprima ricca non cambia la card");
     // "Inizia": il briefing si apre, la partita si prepara ferma, un tasto la fa partire
@@ -1116,7 +1121,14 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
 
   it('fusione dei terreni: a strisce come intera, cambia i bordi, il preriscaldamento riempie la cache', async () => {
     await openGame();
-    for (const lvl of game.levels) {
+    // tre disegni interi per mappa: le mappe enormi (il delta, 10 volte il deserto) li renderebbero lunghissimi e
+    // l'algoritmo è lo stesso delle altre
+    const normal = game.levels.filter((l) => {
+      const m = JSON.parse(fs.readFileSync(path.join(ROOT, l.file), 'utf8')).map;
+      return m.length * m[0].length <= 10000;
+    });
+    assert.ok(normal.length >= 4, 'troppe poche mappe di dimensione normale');
+    for (const lvl of normal) {
       const r = await ev(`(async () => {
         const TM = BAF2D_MENU.game.map ? BAF2D_MENU.game.map.constructor : null;
         const level = JSON.parse(JSON.stringify(BAF2D_MENU.levels.find((l) => l.id === '${lvl.id}').data)); // copia: niente cache

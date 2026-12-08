@@ -97,6 +97,11 @@
       "name": "Millstream Valley",
       "description": "A wooded valley cut in two by a winding river: two bridges for vehicles, two footbridges, a village on each bank and the ruined mill on the island in the middle.",
       "story": "The Millstream is the last natural barrier before the plains, and its bridges are the only way across for tanks. The engineers were told to blow them up; the order never arrived. Now both armies are racing to the river, and the old mill on the island watches every crossing."
+    },
+    "wetlands": {
+      "name": "Reedwater Delta",
+      "description": "A huge, flat river delta: reed marshes, embankment roads and plank bridges between the coastal port and the stilt village. Seven flags, vehicles and helicopters on both sides.",
+      "story": "When the dam upstream changed hands, the delta started to flood one channel at a time. The port is the only way to bring in supplies from the sea, the stilt village holds the roads to the north, and between them lie miles of reeds where a whole platoon can vanish. Whoever holds the mosque island controls every crossing of the delta."
     }
   },
   "options": {

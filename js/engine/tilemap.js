@@ -65,18 +65,29 @@ class NoiseGrid {
 let regionCanvas = null;
 let shadowCanvas = null; // ombre della regione (_drawShadows), anche questa in memoria e riusata
 const CTX = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype : null;
+const REGION_KEEP = 1024; // oltre questa misura (mappe intere grandi) la tela è usa e getta
+function regionTela(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.getImageData = (x, y, ww, hh) => CTX.getImageData.call(g, x - g._ox, y - g._oy, ww, hh);
+  g.putImageData = (img, x, y, ...rest) => CTX.putImageData.call(g, img, x - g._ox, y - g._oy, ...rest);
+  return c;
+}
 function regionContext(w, h, ox, oy) {
-  if (!regionCanvas || regionCanvas.width < w || regionCanvas.height < h) {
-    const old = regionCanvas;
-    regionCanvas = document.createElement('canvas');
-    // abbastanza grande per crateri e crolli (ricrearla durante la partita costa: nuova tela, nuovo contesto)
-    regionCanvas.width = Math.max(w, old?.width ?? 0, 256);
-    regionCanvas.height = Math.max(h, old?.height ?? 0, 256);
-    const g = regionCanvas.getContext('2d', { willReadFrequently: true });
-    g.getImageData = (x, y, ww, hh) => CTX.getImageData.call(g, x - g._ox, y - g._oy, ww, hh);
-    g.putImageData = (img, x, y, ...rest) => CTX.putImageData.call(g, img, x - g._ox, y - g._oy, ...rest);
+  let canvas;
+  if (w > REGION_KEEP || h > REGION_KEEP) {
+    // una tela condivisa enorme (mappa intera del delta) renderebbe lenti tutti i ridisegni piccoli successivi
+    canvas = regionTela(w, h);
+  } else {
+    if (!regionCanvas || regionCanvas.width < w || regionCanvas.height < h) {
+      // abbastanza grande per crateri e crolli (ricrearla durante la partita costa: nuova tela, nuovo contesto)
+      regionCanvas = regionTela(Math.max(w, regionCanvas?.width ?? 0, 256), Math.max(h, regionCanvas?.height ?? 0, 256));
+    }
+    canvas = regionCanvas;
   }
-  const g = regionCanvas.getContext('2d', { willReadFrequently: true });
+  const g = canvas.getContext('2d', { willReadFrequently: true });
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
@@ -998,13 +1009,21 @@ export class TileMap {
     // tela in memoria riusata (crearne una nuova sulla scheda grafica a ogni crepa o crollo costava molto)
     const W = (r.x1 - r.x0 + 1) * s;
     const H = (r.y1 - r.y0 + 1) * s;
-    if (!shadowCanvas || shadowCanvas.width < W || shadowCanvas.height < H) {
-      const old = shadowCanvas;
-      shadowCanvas = document.createElement('canvas');
-      shadowCanvas.width = Math.max(W, old?.width ?? 0, 256);
-      shadowCanvas.height = Math.max(H, old?.height ?? 0, 256);
+    let c;
+    if (W > REGION_KEEP || H > REGION_KEEP) {
+      // mappa intera grande: tela usa e getta (vedi regionContext)
+      c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+    } else {
+      if (!shadowCanvas || shadowCanvas.width < W || shadowCanvas.height < H) {
+        const old = shadowCanvas;
+        shadowCanvas = document.createElement('canvas');
+        shadowCanvas.width = Math.max(W, old?.width ?? 0, 256);
+        shadowCanvas.height = Math.max(H, old?.height ?? 0, 256);
+      }
+      c = shadowCanvas;
     }
-    const c = shadowCanvas;
     const sg = c.getContext('2d', { willReadFrequently: true });
     sg.clearRect(0, 0, W, H);
     sg.fillStyle = sh.color || '#000';

@@ -157,6 +157,10 @@ tools/gen_crossroads.mjs genera config/levels/level02.json (Crossroads 97x65, 5 
 tools/gen_valley.mjs  genera config/levels/level05.json (Millstream Valley 97x65: fiume a S con isola del mulino
                       al centro, 2 ponti per i mezzi + 2 passerelle, villaggi B/D, torri di pietra A/E; tileset
                       "countryside"). Mappa originale: niente ricostruzioni di livelli di altri giochi
+tools/gen_wetlands.mjs genera config/levels/level06.json (Reedwater Delta 307x205, ~10 volte il deserto, piatta e
+                      NON simmetrica: `asymmetric: true` nel livello salta il test di simmetria; delta con lago e isola
+                      della moschea C, 3 rami, stagni a chiazze tolti in automatico se chiudono vicoli ciechi, porto blu
+                      a SO, palafitte rosse a NE, 7 bandiere bilanciate a coppie). Mappa originale
 tools/gen_training.mjs genera config/levels/training.json (campo d'addestramento 72x44, non simmetrico, fuori
                       da game.json -> levels; legend con { waypoint } e { target })
 tools/gen_countryside.mjs genera config/levels/level04.json (Countryside 97x65: trincee con parapetti di sacchi,
@@ -167,7 +171,8 @@ tests/                test di regressione (node --test): static.test.mjs, browse
                       (Chrome + CDP), lib/helpers.mjs (window.T); output/ = screenshot (gitignored)
 ```
 
-- **Mappe**: grandi quanto il deserto (97x65), simmetriche per rotazione di 180° e **senza vicoli ciechi**
+- **Mappe**: grandi quanto il deserto (97x65; eccezione voluta: il delta 307x205, non simmetrico), simmetriche per
+  rotazione di 180° e **senza vicoli ciechi**
   (ogni zona deve avere almeno due uscite: stanze con 2+ porte che danno su spazio libero). I livelli si
   modificano nei generatori `tools/gen_*.mjs`, che rifiutano di scrivere un livello che non passa `check_level`.
   Vicolo cieco = zona profonda ≥ 4 tile raggiungibile da un solo varco largo 1-3 tile.
