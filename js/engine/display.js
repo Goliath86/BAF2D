@@ -21,6 +21,11 @@ export class Display {
     this.height = 0;
     this.scale = 1;        // pixel fisici per pixel di gioco
     this.cssPerPixel = 1;  // pixel CSS per pixel di gioco
+    // altezza della camera (opzione del giocatore): passi di scala tolti a quella di base (0 = vicina). L'HUD resta
+    // grande come alla scala di base (hudPerPixel), mentre la scena mostra più mondo
+    this.zoomOut = 0;
+    this.baseScale = 1;
+    this.hudPerPixel = 1;  // pixel CSS per pixel dell'HUD
     this.cssWidth = 0;
     this.cssHeight = 0;
     this.dpr = 1;
@@ -39,10 +44,13 @@ export class Display {
     const physW = Math.round(cssW * dpr);
     const physH = Math.round(cssH * dpr);
 
-    const scale = Math.min(this.maxScale, Math.max(this.minScale, Math.round(physH / this.targetHeight)));
+    const base = Math.min(this.maxScale, Math.max(this.minScale, Math.round(physH / this.targetHeight)));
+    const scale = Math.max(this.minScale, base - this.zoomOut);
 
     this.dpr = dpr;
     this.scale = scale;
+    this.baseScale = base;
+    this.hudPerPixel = base / dpr;
     this.cssWidth = cssW;
     this.cssHeight = cssH;
     this.width = Math.ceil(physW / scale);
@@ -54,12 +62,12 @@ export class Display {
     this.canvas.style.width = `${this.width * this.cssPerPixel}px`;
     this.canvas.style.height = `${this.height * this.cssPerPixel}px`;
 
-    // densità ridotta in modo che un pixel di gioco resti un numero intero di pixel dell'HUD (niente sfocature
-    // sulle forme a pixel): uiDpr = dpr · m / scale col massimo m che non supera uiMaxDpr
+    // densità ridotta in modo che un pixel dell'HUD (scala di base) resti un numero intero di pixel del canvas
+    // ui (niente sfocature sulle forme a pixel): uiDpr = dpr · m / base col massimo m che non supera uiMaxDpr
     let uiDpr = dpr;
     if (dpr > this.uiMaxDpr) {
-      const m = Math.max(1, Math.floor((this.uiMaxDpr * scale) / dpr));
-      uiDpr = (dpr * m) / scale;
+      const m = Math.max(1, Math.floor((this.uiMaxDpr * base) / dpr));
+      uiDpr = (dpr * m) / base;
     }
     this.uiDpr = uiDpr;
     this.ui.width = Math.round(cssW * uiDpr);
@@ -71,6 +79,14 @@ export class Display {
     this.ctx.imageSmoothingEnabled = false;
     this.uiCtx.setTransform(uiDpr, 0, 0, uiDpr, 0, 0);
     this.uiCtx.imageSmoothingEnabled = false;
+  }
+
+  /** Altezza della camera: n passi di scala in meno (0 = vicina). */
+  setZoomOut(n) {
+    const z = Math.max(0, Math.round(n) || 0);
+    if (z === this.zoomOut) return;
+    this.zoomOut = z;
+    this.resize();
   }
 
   get isPortrait() {

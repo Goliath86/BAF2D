@@ -330,6 +330,12 @@ tests/                test di regressione (node --test): static.test.mjs, browse
     blocchi (GroundMarks). Non creare canvas durante la partita: cache/atlanti (`Effects._discAtlas` = dischi
     delle particelle per colore, tutte le dimensioni su un canvas).
   - Canvas `ui` a densità massima `display.uiMaxDpr` (con un numero intero di pixel dell'HUD per pixel di gioco).
+- Altezza della camera (Opzioni, Settings `cameraZoom`, default `game.json -> display.camera.default`, pulsanti
+  `#camera-choice`): `display.setZoomOut(n)` = n passi di scala intera in meno rispetto a quella di base
+  (`baseScale`, da `targetHeight`), quindi più mondo in vista. L'HUD usa `display.hudPerPixel` (scala di base) e
+  non cambia dimensione; le posizioni sulla scena (px di gioco: `mode.screen`, numeri dei danni, indicatori a bordo)
+  si portano in unità dell'HUD con `hud.k = cssPerPixel / hudPerPixel`. Mirino e segni sopra i soldati stanno sul
+  canvas di gioco e rimpiccioliscono con la scena.
   - Qualità grafica (Opzioni, Settings `quality`, `game.setQuality`, `display.quality` = { default: "auto" =
     bassa su touch, low: { rim, gradeSelf, particles, weather } }).
   - `Nav.refresh` senza ricerche per cella (solidità per id di tile, vicini con indici).

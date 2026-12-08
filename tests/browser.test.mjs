@@ -179,6 +179,8 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
 
   it('i bot sparano al giocatore solo da dentro la sua visuale, e per un po\' dopo esserne usciti', async () => {
     await openGame();
+    // camera vicina: con quelle più alte tutto il raggio visivo dei bot sta dentro la visuale
+    await ev('BAF2D.display.setZoomOut(0)');
     await T(`start('arena', { allies: 0, enemies: 1 })`);
     await T('step(0.1)');
     const sf = game.bots.ai.screenFire;
@@ -1073,6 +1075,28 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     const follow = await ev(`BAF2D.squads[BAF2D.playerTeam].groups.some((g) => g.playerSquad && g.follow === BAF2D.player)`);
     assert.ok(follow, 'con "seguitemi" la squadra non segue il giocatore');
     await assertSane('squadra');
+  });
+
+  it('opzione "altezza della camera": più mondo in vista, HUD grande uguale, scelta salvata', async () => {
+    await openGame();
+    await T(`start('desert', { allies: 1, enemies: 1 })`);
+    await T('step(0.5)');
+    const read = () => ev(`(() => { const d = BAF2D.display; T.render();
+      return { z: d.zoomOut, w: d.width, scale: d.scale, hud: d.hudPerPixel, top: BAF2D.hud.topHeight(d) }; })()`);
+    await ev(`document.querySelector('#camera-choice [data-value="0"]').click()`);
+    const near = await read();
+    await ev(`document.querySelector('#camera-choice [data-value="1"]').click()`);
+    const far = await read();
+    assert.equal(near.z, 0);
+    assert.equal(far.z, 1);
+    if (near.scale > 1) {
+      assert.ok(far.w > near.w, `la camera alta non mostra più mondo: ${JSON.stringify({ near, far })}`);
+      assert.equal(far.hud, near.hud, 'l\'HUD cambia dimensione con la camera');
+      assert.equal(far.top, near.top, 'l\'altezza dell\'HUD cambia con la camera');
+    }
+    assert.equal(await ev(`BAF2D_MENU.settings.get('cameraZoom')`), 1, 'scelta non salvata');
+    assert.equal(await ev(`document.querySelector('#camera-choice [data-value="1"]').getAttribute('aria-pressed')`), 'true');
+    await assertSane('camera');
   });
 
   it('mezzi: si sale con E, si guida con W, si scende con E', async () => {

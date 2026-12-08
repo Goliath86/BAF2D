@@ -149,7 +149,7 @@ export class Hud {
 
   /** Altezza occupata in alto (px CSS), utile per non sovrapporre altri overlay. */
   topHeight(display) {
-    const u = display.cssPerPixel;
+    const u = display.hudPerPixel || display.cssPerPixel;
     const m = this.cfg.margin ?? 5;
     const weapon = m * 2 + (this.cfg.fontSize ?? 7) + (this.wc.ammoFontSize ?? 10) + 16;
     // sotto vita e granate c'è il grado (insegna alta fino a rank.maxHeight)
@@ -162,7 +162,11 @@ export class Hud {
    * + rank = { insignia, name, ratio, score } (grado del giocatore) e screen = { x, y } (giocatore sullo schermo).
    */
   draw(ui, display, player, mode) {
-    const u = display.cssPerPixel;
+    // unità dell'HUD = pixel di gioco alla scala di base: con la camera più alta (display.zoomOut) l'HUD resta
+    // grande uguale; le posizioni sulla scena (px di gioco) si portano in unità dell'HUD con this.k
+    const u = display.hudPerPixel || display.cssPerPixel;
+    const k = (this.k = display.cssPerPixel / u);
+    if (mode?.screen && k !== 1) mode = { ...mode, screen: { x: mode.screen.x * k, y: mode.screen.y * k } };
     ui.save();
     ui.imageSmoothingEnabled = false;
     if (mode?.suppression > 0.01) this._drawSuppression(ui, display, mode.suppression);
@@ -485,9 +489,10 @@ export class Hud {
     };
     const size = ec.fontSize ?? 6;
     const pulse = 0.75 + 0.25 * Math.sin(this.time * 5);
+    const k = this.k ?? 1; // px di gioco -> unità dell'HUD
     for (const f of e.flags) {
-      const sx = f.x - e.view.x;
-      const sy = f.y - e.view.y;
+      const sx = (f.x - e.view.x) * k;
+      const sy = (f.y - e.view.y) * k;
       if (inside(sx, sy, 4)) continue;
       const p = project(sx, sy);
       const t = f.owner ? e.teams[f.owner] : null;
@@ -506,15 +511,15 @@ export class Hud {
     }
     ui.globalAlpha = ec.alpha ?? 0.85;
     for (const s of e.squad) {
-      const sx = s.x - e.view.x;
-      const sy = s.y - e.view.y;
+      const sx = (s.x - e.view.x) * k;
+      const sy = (s.y - e.view.y) * k;
       if (inside(sx, sy, 2)) continue;
       arrow(project(sx, sy), this.cfg.minimap?.squad || '#7cf07c', 2.5);
     }
     // addestramento: obiettivo dell'esercizio fuori dalla visuale (freccia gialla che pulsa)
     if (e.goal) {
-      const sx = e.goal.x - e.view.x;
-      const sy = e.goal.y - e.view.y;
+      const sx = (e.goal.x - e.view.x) * k;
+      const sy = (e.goal.y - e.view.y) * k;
       if (!inside(sx, sy, 4)) {
         ui.globalAlpha = pulse;
         arrow(project(sx, sy), this.cfg.training?.kicker || '#ffd36b', 5);
@@ -578,8 +583,9 @@ export class Hud {
       const pop = Math.max(0, 1 - d.age / (dc.popTime ?? 0.12)); // ingrandito all'inizio
       const bounce = Math.sin(Math.min(1, d.age / (dc.bounceTime ?? 0.25)) * Math.PI) * (dc.bounce ?? 4);
       const size = (d.kind === 'kill' ? dc.killFontSize ?? 8 : dc.fontSize ?? 6) * (1 + pop * 0.5);
-      const x = Math.round(d.x - view.x + d.dx);
-      const y = Math.round(d.y - view.y - (dc.offset ?? 10) - bounce - d.age * (dc.rise ?? 12));
+      const sk = this.k ?? 1; // px di gioco -> unità dell'HUD
+      const x = Math.round((d.x - view.x) * sk + d.dx);
+      const y = Math.round((d.y - view.y) * sk - (dc.offset ?? 10) - bounce - d.age * (dc.rise ?? 12));
       ui.globalAlpha = k < 0.65 ? 1 : Math.max(0, 1 - (k - 0.65) / 0.35);
       this._text(ui, u, String(Math.round(d.n)), x, y - size / 2, size, colors[d.kind] || colors.hit, 'center');
     }

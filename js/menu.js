@@ -1076,6 +1076,20 @@ export class Menu {
     }
     renderQuality();
 
+    // altezza della camera (passi di scala in meno: 0 = vicina)
+    const camera = $('camera-choice');
+    const renderCamera = () => {
+      for (const b of camera.querySelectorAll('[data-value]')) b.setAttribute('aria-pressed', String(Number(b.dataset.value) === this.display.zoomOut));
+    };
+    for (const b of camera.querySelectorAll('[data-value]')) {
+      b.addEventListener('click', () => {
+        this.display.setZoomOut(Number(b.dataset.value));
+        this.settings.set('cameraZoom', Number(b.dataset.value));
+        renderCamera();
+      });
+    }
+    renderCamera();
+
     // grana della pellicola (sì / no)
     const grain = $('grain-choice');
     const renderGrain = () => {

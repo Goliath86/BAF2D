@@ -105,6 +105,7 @@
     "background": "#0b0b12",
     "rotation": { "steps": 96, "cacheSize": 3000 },
     "uiMaxDpr": 2,
+    "camera": { "default": 1 },
     "quality": { "default": "auto", "low": { "rim": false, "gradeSelf": false, "particles": 0.6, "weather": 0.5 } }
   },
 
