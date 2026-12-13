@@ -1,6 +1,6 @@
 {
   "title": "BAF2D",
-  "version": "1.5.7",
+  "version": "1.6.0",
   "assets": "config/assets.json",
   "effects": "config/effects.json",
   "weapons": "config/weapons.json",

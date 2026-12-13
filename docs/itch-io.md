@@ -1,4 +1,4 @@
-# BAF2D — itch.io page (v1.5.7)
+# BAF2D — itch.io page (v1.6.0)
 
 Copy each block into the matching field of the itch.io "Edit game" page.
 
@@ -15,8 +15,8 @@ Top-down pixel-art capture the flag in sun, rain, fog or darkness: boot camp tra
 ## Classification / Kind of project
 
 - Classification: **Games**
-- Kind of project: **HTML** (upload `dist/BAF2D-1.5.7-html5.zip`, tick "This file will be played in the browser")
-- Second upload: `dist/BAF2D-1.5.7-windows.zip`, platform **Windows** (downloadable, not played in the browser).
+- Kind of project: **HTML** (upload `dist/BAF2D-1.6.0-html5.zip`, tick "This file will be played in the browser")
+- Second upload: `dist/BAF2D-1.6.0-windows.zip`, platform **Windows** (downloadable, not played in the browser).
   Name it "BAF2D for Windows (64-bit)".
 - Release status: **Released**
 
@@ -39,7 +39,8 @@ enemy's tickets before they drain yours. Up to 8 vs 8 against smart bots that ta
 drive tanks.</p>
 
 <ul>
-  <li><strong>Five maps that break apart</strong>: walls crumble, tanks crush sandbags, craters stay.</li>
+  <li><strong>Six maps that break apart</strong>, up to a huge river delta: walls crumble, tanks crush sandbags,
+  craters stay.</li>
   <li><strong>Jeeps, tanks and attack helicopters</strong>, plus a rocket launcher to bring them down.</li>
   <li><strong>Your own squad</strong> to send after any flag with a single key.</li>
   <li><strong>Day, night, rain or fog</strong>: at night only muzzle flashes and fires light the way.</li>
@@ -77,28 +78,70 @@ no engine. Source code under GNU GPL v3.</em></p>
 - Cover image: `arts/cover.png` (630 × 500, the size itch.io asks for).
 - Screenshots (1920 × 1080, in `arts/screenshots/`), suggested order and captions:
   1. `rain_countryside.png` — Rain over the countryside farm: craters, puddles and a firefight between the barns.
-  2. `millstream_bridge.png` — Millstream Valley: the fight for the bridge to the mill island, wrecks in the river.
-  3. `night_countryside.png` — Night battle in the countryside: a tank takes a flag by the light of a burning wreck.
-  4. `desert_explosion.png` — A vehicle blows up at the desert oasis: fireball, shockwave and flying earth.
-  5. `fog_countryside.png` — Morning fog rolls over the trenches.
-  6. `training_range.png` — Boot camp: the drill sergeant walks you through the firing range.
-  7. `briefing_story.png` — Every match opens with a briefing over the battlefield and the story of the place.
-  8. `training_grenade.png` — Bullets won't reach dug-in targets: time for a grenade.
-  9. `dusk_desert.png` — Dusk in the desert village: torches, craters and fires after the fight.
-  10. `main_menu.png` — The main menu: a live thermal drone feed over a city at war.
-  11. `new_game.png` — Pick the map, the difficulty, the teams, the time of day and the weather.
-  12. `dusk_rain_crossroads.png` — Rain at dusk on Crossroads: a flag lights up while it's being captured.
-  13. `match_end.png` — Victory: where the fighting was fiercest, leaderboard, medals, promotion and unlocks.
-  14. `soldier_customization.png` — Build your soldier: call sign, starting weapon, camo, vest, gear.
-  15. `apache_strike.png` — Attack helicopter run: rockets and cannon fire on the enemy trench line.
-  16. `map_editor.png` — The map editor: paint tiles, place flags, bases, pickups and vehicles, then test the map.
-  17. `training_complete.png` — Training complete: your first medal.
-  18. `medal_ingame.png` — Medals in battle: 17 feats, each with its own pixel-art medal.
+  2. `reedwater_delta.png` — Reedwater Delta from a high camera: a plank bridge over one of the river branches.
+  3. `reedwater_squad.png` — Your squad clears a farmhouse in the delta while a jeep burns at the flag.
+  4. `millstream_bridge.png` — Millstream Valley: the fight for the bridge to the mill island, wrecks in the river.
+  5. `night_countryside.png` — Night battle in the countryside: a tank takes a flag by the light of a burning wreck.
+  6. `desert_explosion.png` — A vehicle blows up at the desert oasis: fireball, shockwave and flying earth.
+  7. `fog_countryside.png` — Morning fog rolls over the trenches.
+  8. `training_range.png` — Boot camp: the drill sergeant walks you through the firing range.
+  9. `briefing_story.png` — Every match opens with a briefing over the battlefield and the story of the place.
+  10. `training_grenade.png` — Bullets won't reach dug-in targets: time for a grenade.
+  11. `dusk_desert.png` — Dusk in the desert village: torches, craters and fires after the fight.
+  12. `main_menu.png` — The main menu: a live thermal drone feed over a city at war.
+  13. `new_game.png` — Pick the map, the difficulty, the teams, the time of day and the weather.
+  14. `dusk_rain_crossroads.png` — Rain at dusk on Crossroads: a flag lights up while it's being captured.
+  15. `match_end.png` — Victory: where the fighting was fiercest, leaderboard, medals, promotion and unlocks.
+  16. `soldier_customization.png` — Build your soldier: call sign, starting weapon, camo, vest, gear.
+  17. `apache_strike.png` — Attack helicopter run: rockets and cannon fire on the enemy trench line.
+  18. `map_editor.png` — The map editor: paint tiles, place flags, bases, pickups and vehicles, then test the map.
+  19. `training_complete.png` — Training complete: your first medal.
+  20. `medal_ingame.png` — Medals in battle: 17 feats, each with its own pixel-art medal.
 - Not in the list: `briefing.png` (superseded by `briefing_story.png`), `day_countryside.png`, `night_arena.png`,
   `vehicle_combat.png`, `medals.png`,
   `soldier_unlocks.png` (still valid, use them if you want more), `leaderboard.png` (superseded by `match_end.png`),
   `editor.png` (superseded by `map_editor.png`), and the pre-1.4 battle shots `oasis_battle.png`,
   `crossroads_firefight.png`, `promotion.png`, `apache_rocket.png` (older graphics).
+
+## Release notes (devlog) — v1.6.0
+
+Title: **BAF2D 1.6.0 — Reedwater Delta**
+
+Type: Update. Attach `reedwater_delta.png` (cover of the post) and `reedwater_squad.png`.
+
+The biggest battlefield yet, a squad that thinks for itself, a camera you can raise, and a lot more real sounds.
+
+**New map: Reedwater Delta**
+- A huge, flat river delta, about **ten times the size** of the other maps. In the middle, a lake with the mosque
+  island; around it, three river branches running to the sea, reed marshes where a whole squad can vanish, mud flats,
+  ponds and embankment roads with plank bridges.
+- Blue starts in the coastal port in the south-west, red in the stilt village in the north-east. Between them there
+  are **seven flags**, and both sides get jeeps, tanks and helicopters to cover the distance.
+- It's the first map that **isn't symmetric**: instead of mirroring the two halves, the flags are balanced in pairs.
+  As always, there are no dead ends.
+
+**Your squad uses its initiative**
+- Until now your squad started every match following you. That sounded nice, but with you busy in a firefight (or
+  driving across the map) your mates took no flags at all, and the enemy took them all.
+- Now they start with **"use your initiative"**: they pair up, take and defend flags and grab vehicles like every other
+  bot. Point the crosshair at a flag and press **T** to send them there; press T anywhere else to switch between
+  *follow me* and *use your initiative*. On phones the squad button cycles initiative → nearest flag → follow me.
+
+**Camera height**
+- New option in *Options*: **Close**, **Medium**, **High** or **Very high**. The higher the camera, the more of the
+  battlefield you see, with the pixels still sharp. The HUD stays the same size.
+- The default is now *Medium*, one step above the old camera. If you liked it closer, pick *Close*.
+
+**More real sounds** (all public domain, CC0)
+- Bullets now sound different depending on what they hit: dirt, walls, wood, metal or a soldier.
+- Brass and shotgun shells clink on the ground, magazines drop when you reload, and grenades have a throw and a
+  bounce of their own.
+- The machine gun and the vehicle rocket pods have proper reload sounds, and the **jeep has a real engine** that
+  revs up as it speeds up.
+
+The browser download is about 5.3 MB (6 MB for Windows). Your rank, medals and soldier carry over as always. Try
+the delta from the *Very high* camera, and let me know in
+the comments how it plays!
 
 ## Release notes (devlog) — v1.5.7
 

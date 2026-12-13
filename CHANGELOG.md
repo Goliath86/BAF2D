@@ -3,6 +3,33 @@
 All notable changes to BAF2D. Versions follow [semantic versioning](https://semver.org/); the current version is
 in `config/game.json` (`version`) and shown at the bottom of the main menu panel.
 
+## [1.6.0] — 2026-12-13
+
+### Added
+- **New map: Reedwater Delta.** A huge, flat river delta, about ten times the size of the other maps: a lake with
+  the mosque island in the middle, three river branches running to the sea, reed marshes, mud flats, ponds and
+  embankment roads with plank bridges. Blue holds the coastal port in the south-west, red the stilt village in the
+  north-east. Seven flags, jeeps, tanks and helicopters on both sides. It's the first map that isn't symmetric
+  (the flags are balanced in pairs instead) and, like every other map, it has no dead ends.
+- **Camera height** (*Options*): *Close*, *Medium*, *High* or *Very high*. A higher camera shows more of the
+  battlefield with the pixels still crisp; the HUD keeps its size. The default is *Medium*, a little higher than
+  the old camera (now *Close*).
+- **"Use your initiative" squad order**: your squad now starts the match acting on its own, taking and defending
+  flags like the other bots, instead of following you around. Press **T** with the crosshair on a flag to send
+  them there; press it anywhere else to switch between *follow me* and *use your initiative*. On touch the button
+  cycles initiative → nearest flag → follow me.
+- **More real sound effects** (all CC0): bullet impacts on the ground (two variants), walls, wood, metal and
+  soldiers; brass and shotgun shells falling on the ground; the magazine dropping during a reload; the grenade
+  throw and bounce; the machine gun and vehicle rocket pod reloads; and the jeep's engine, whose pitch follows its
+  speed.
+
+### Changed
+- The default camera is a step higher (*Medium*): you see more of the map around you. Pick *Close* in *Options*
+  for the old view.
+- Your squad no longer follows you by default (see above): with you busy elsewhere, a following squad left every
+  flag to the enemy.
+- Small redraws (craters, collapsing walls) stay fast on very large maps.
+
 ## [1.5.7] — 2026-11-22
 
 ### Added
