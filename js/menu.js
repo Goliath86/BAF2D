@@ -6,7 +6,7 @@
 import { TileMap } from './engine/tilemap.js';
 import { keyName } from './engine/input.js';
 import { MenuScene } from './menu_scene.js';
-import { drawSoldier, PORTRAIT } from './soldier_art.js';
+import { drawSoldier, PORTRAIT, soldierSpriteStyle } from './soldier_art.js';
 import { DeployScreen } from './deploy.js';
 import { mapPicture, mapThumb } from './map_preview.js';
 
@@ -45,7 +45,8 @@ export class Menu {
     this.teamIds = Object.keys(config.teams || {});
     this.scene = sceneCfg ? new MenuScene($('menu-scene'), sceneCfg, i18n) : null;
     // schermata di rientro dopo la morte del giocatore (aperta/chiusa dal gioco)
-    this.deploy = new DeployScreen({ game, i18n });
+    game.setSoldierClass(settings.get('soldierClass'));
+    this.deploy = new DeployScreen({ game, i18n, settings });
     game.onDeployOpen = () => this._syncDeploy();
     game.onDeployClose = () => this._syncDeploy();
 
@@ -91,6 +92,7 @@ export class Menu {
 
     this._buildMaps();
     this._buildTeams();
+    this._buildClasses();
     this._buildSteppers();
     this._buildOptions();
     this.look = this._loadLook();
@@ -538,6 +540,7 @@ export class Menu {
     this.root.classList.toggle('paused', this.mode === 'paused');
     if (name === 'options') this._renderKeys();
     if (name === 'medals') this._renderMedals();
+    if (name === 'newGame') this._renderClasses();
     this._soldierAnim(name === 'soldier');
     this._layout();
     this._updateScene();
@@ -663,6 +666,33 @@ export class Menu {
     });
   }
 
+  _buildClasses() {
+    const box = $('newgame-class-choice');
+    this.classButtons = Object.entries(this.config.classes?.roles || {}).map(([id, role]) => {
+      const b = el('button', 'seg');
+      b.type = 'button';
+      b.dataset.soldierClass = id;
+      b.addEventListener('click', () => {
+        if (!this.game.setSoldierClass(id)) return;
+        this.settings.set('soldierClass', id);
+        this._renderClasses();
+      });
+      box.append(b);
+      return { id, role, b };
+    });
+  }
+
+  _renderClasses() {
+    let description = '';
+    for (const { id, role, b } of this.classButtons) {
+      const selected = id === this.game.soldierClass;
+      b.textContent = this.i18n.t(role.name);
+      b.setAttribute('aria-pressed', String(selected));
+      if (selected) description = this.i18n.t(role.description);
+    }
+    $('newgame-class-description').textContent = description;
+  }
+
   _buildSteppers() {
     this.steppers = {};
     for (const box of this.root.querySelectorAll('[data-stepper]')) {
@@ -774,9 +804,13 @@ export class Menu {
     this._applyLoadout();
   }
 
-  /** Arma di partenza e nome in classifica per le prossime partite. */
+  /** Equipaggiamento e aspetto salvati per le prossime partite. */
   _applyLoadout() {
-    this.game.setLoadout({ weapon: this.look.weapon, name: this.look.name.trim() });
+    this.game.setLoadout({
+      weapon: this.look.weapon,
+      name: this.look.name.trim(),
+      style: soldierSpriteStyle(this.look, this.soldierCfg),
+    });
   }
 
   _buildSoldier() {
@@ -1228,6 +1262,7 @@ export class Menu {
       card.querySelector('.map-desc').textContent = this._levelText(lvl, 'description');
     }
     for (const { id, b } of this.teamButtons) b.textContent = i18n.t(`teams.${id}`);
+    this._renderClasses();
     for (const [key, s] of Object.entries(this.steppers)) {
       s.minus.title = s.minus.ariaLabel = `${i18n.t('newGame.decrease')} (${i18n.t(`newGame.${key}`)})`;
       s.plus.title = s.plus.ariaLabel = `${i18n.t('newGame.increase')} (${i18n.t(`newGame.${key}`)})`;

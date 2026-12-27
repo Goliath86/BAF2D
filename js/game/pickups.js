@@ -67,6 +67,14 @@ export class Pickups {
     this._trim();
   }
 
+  dropSupply(u, cfg) {
+    this.list.push(this._item('ammo', u.x, u.y, {
+      count: cfg.uses, share: cfg.share, life: cfg.life, radius: cfg.radius,
+      cooldown: cfg.cooldown, team: u.team, owner: u,
+    }));
+    this._trim();
+  }
+
   /** Granate lasciate a terra. */
   dropGrenades(count, x, y) {
     if (count <= 0) return;
@@ -126,15 +134,16 @@ export class Pickups {
    * (non l'ha appena usata: tipo -> "cooldown" s).
    */
   wantsBox(u, it) {
-    if (u.dead || u.vehicle || (it.users?.get(u) ?? -Infinity) > this.time) return false;
+    if (u.dead || u.vehicle || u === it.owner || (it.team && it.team !== u.team)
+      || (it.users?.get(u) ?? -Infinity) > this.time) return false;
     if (it.grenades > 0 && u.grenades < u.maxGrenades) return true;
-    return [u.weapon?.id, u.holster?.id].some((id) => id && u.ammoMissing(id) > 0);
+    return u.weaponIds.some((id) => u.ammoMissing(id) > 0);
   }
 
   /** Un rifornimento dalla cassa "it" all'unità: { rounds, grenades } presi (la cassa perde un uso se serve). */
   _useBox(it, u) {
     let rounds = 0;
-    for (const id of [u.weapon.id, u.holster?.id]) {
+    for (const id of u.weaponIds) {
       if (!id) continue;
       const w = this.weapons.get(id);
       if (w.reserve !== undefined) rounds += u.addAmmo(id, Math.max(1, Math.ceil(w.reserve * it.share)));
@@ -177,7 +186,7 @@ export class Pickups {
       }
       if (it.kind === 'ammo') {
         for (const u of units) {
-          if (Math.hypot(u.x - it.x, u.y - it.y) > r || !this.wantsBox(u, it)) continue;
+          if (Math.hypot(u.x - it.x, u.y - it.y) > (it.radius ?? r) || !this.wantsBox(u, it)) continue;
           const got = this._useBox(it, u);
           if (got.rounds + got.grenades > 0) on.box?.(u, got);
           if (!this.list.includes(it)) break;
@@ -208,7 +217,7 @@ export class Pickups {
     let bestD = r;
     for (const it of this.list) {
       if (it.kind !== 'weapon') continue;
-      if (it.weapon === unit.primaryId || it.weapon === unit.specialId) continue;
+      if (unit.loadedOf(it.weapon) !== null) continue;
       const d = Math.hypot(unit.x - it.x, unit.y - it.y);
       if (d <= bestD) {
         bestD = d;

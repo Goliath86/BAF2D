@@ -67,6 +67,9 @@
           <div class="newgame-col">
             <h3 class="menu-label" data-i18n="newGame.team"></h3>
             <div id="team-choice" class="segmented"></div>
+            <h3 id="newgame-class-label" class="menu-label" data-i18n="classes.startLabel"></h3>
+            <div id="newgame-class-choice" class="segmented" role="group" aria-labelledby="newgame-class-label" aria-describedby="newgame-class-description"></div>
+            <p id="newgame-class-description" class="menu-note" aria-live="polite"></p>
             <div class="stepper-row">
               <h3 class="menu-label" data-i18n="newGame.difficulty"></h3>
               <div class="stepper" data-stepper="difficulty"></div>
@@ -212,6 +215,11 @@
       <div class="deploy-body">
         <div class="deploy-map-box"><canvas id="deploy-map" class="deploy-map"></canvas></div>
         <div class="deploy-side">
+          <label id="deploy-class-picker" class="deploy-class">
+            <span data-i18n="classes.label"></span>
+            <select id="deploy-class" aria-describedby="deploy-class-description"></select>
+            <span id="deploy-class-description"></span>
+          </label>
           <div id="deploy-list" class="deploy-list"></div>
           <p id="deploy-timer" class="deploy-timer"></p>
           <button type="button" id="deploy-go" class="menu-item primary deploy-go"></button>

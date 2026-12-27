@@ -369,12 +369,33 @@ tests/                test di regressione (node --test): static.test.mjs, browse
 - Soldato del giocatore (schermata "Soldato" del menu, `config/soldier.json`, game.json -> `soldier`): scelte in
   `options` (liste o mappe id -> colore), `defaults`, salvate in Settings (`storageKey`, default `soldier`) da
   `Menu._saveLook`. Arma = armi con `"loadout": true` in weapons.json (`portrait` = profilo disegnato nel ritratto:
-  rifle/shotgun/pistol); `game.setLoadout({ weapon, name })` -> arma di partenza in `_spawnPlayer` e nome in
-  classifica (vuoto = `scoreboard.you`); il resto (mimetica, tattico, guanti, anfibi...) per ora è solo estetico.
+  rifle/shotgun/pistol); `game.setLoadout({ weapon, name })` -> arma di partenza per Assalto in `_spawnPlayer` e nome in
+  classifica (vuoto = `scoreboard.you`). `soldierSpriteStyle` usa le stesse scelte salvate per palette e
+  dettagli visibili dall'alto. `Assets.soldierSprite` genera e riusa i fogli procedurali di busto, gambe e caduto
+  per aspetto e squadra. `Player.equip` mantiene l'aspetto nei cambi arma e `Player.setTeam` aggiorna le fasce
+  di riconoscimento. Bot e demo usano gli sprite di squadra.
   Nuove scelte: aggiungerle a `SOLDIER_FIELDS` (menu.js), a soldier.json e a `soldier.fields/values` delle lingue.
   Sblocchi: `soldier.json -> unlocks.<scelta>.<valore>` = id del grado (`Menu._locked`); i valori bloccati si vedono
   in anteprima (`Menu.view`) ma si salvano solo quelli sbloccati (`Menu.look`); a fine partita `_renderCareer` elenca
   quelli sbloccati dalla promozione (`_unlocksBetween`).
+- Classi del giocatore (`game.json -> classes.default/roles`). Il selettore in **Nuova partita** (`js/menu.js`)
+  e quello al rientro (`js/deploy.js`) condividono la preferenza `soldierClass` in Settings.
+  `Game.setSoldierClass(id)` valida la scelta e `_spawnPlayer` applica la dotazione alla comparsa.
+  Le classi si applicano al giocatore nelle partite standard.
+  - **Assalto** (predefinita) — arma scelta in Soldato e una granata in più.
+  - **Genio** — P90 automatica (meno danno al secondo e gittata più corta del fucile d'assalto),
+    pistola e lanciarazzi con un razzo caricato e uno di riserva.
+  - **Supporto** — fucile d'assalto con scorta iniziale e capacità aumentate del 50%.
+    `Pickups.dropSupply` piazza una cassa per gli alleati vicini con quattro usi e durata di 20 s.
+    Ricarica dell'abilità di 30 s.
+  - **Ricognitore** — fucile di precisione semiautomatico. Segnala un nemico visibile nella direzione
+    della mira. `Squad.report` condivide l'ultima posizione nota e la minimappa la mostra per 6 s.
+    Ricarica dell'abilità di 10 s.
+  - **Medico** — P90. Cura fino a 40 PV del compagno ferito più vicino entro 48 px e in linea di vista,
+    tramite `Player.heal`. Il bersaglio deve essere vivo e a piedi. Ricarica dell'abilità di 12 s.
+  L'azione `classAbility` (C rimappabile o pulsante touch contestuale) richiama `Game._useClassAbility`.
+  La ricarica parte a uso riuscito ed è conservata per tipo di abilità durante la partita, anche dopo
+  il rientro. Testi in `classes.*` e `options.actions.classAbility` nei file lingua.
 - Medaglie (`config/medals.json`, game.json -> `medals`, `js/game/medals.js`, solo giocatore umano): `trigger` =
   `first` | `chain` (n uccisioni entro `chainWindow` s) | `streak` (senza morire) | `cause` (grenade/rocket/runover/
   vehicle/bullet, da `source.cause` di `Player.damage` -> `player.killCause`) | `distance` (px dal tiratore) |
@@ -505,14 +526,18 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   quella frazione del danno; `BotBrain.canHurt`: i bot ci sparano col fucile invece di ripararsi). IA:
   `VehicleBrain._flyTo` (dritto, giro sopra la bandiera, pattuglia `heliPatrolTime`). Percorsi dei mezzi:
   `nav.findPath(..., minClear = nav.clearanceFor(hw))` (`Nav.clear` = distanza dai solidi).
-- Due armi: `player.holster = { id, ammo }` (l'arma non in mano), `player.reserve[id]` = scorta delle armi con
+- Inventario armi. `player.stowedWeapons` contiene le armi riposte come `{ id, ammo }` e il getter `holster`
+  restituisce la prossima arma del ciclo. `weaponIds` include l'arma in mano e quelle riposte.
+  Il Genio può portare una principale, la pistola di dotazione e un'arma speciale.
+  `player.reserve[id]` = scorta delle armi con
   `reserve` (munizioni contate; `startReload` la consuma). Le armi `special` (lanciarazzi) si aggiungono:
   `pickUp(id, ammo, reserve)` restituisce le armi da lasciare a terra; `switchWeapon()` (azione `switchWeapon`, Q,
   `switchTime`), `giveSpecial(id)` (bot "rifle+launcher"), `_discardEmptySpecial()`, getter `primaryId`/`specialId`/
-  `hasAntiVehicle`. I caduti lasciano anche l'arma della fondina. IA: `BotBrain._wantSwitch` (anticarro solo contro
+  `hasAntiVehicle`. I caduti lasciano anche le armi riposte. IA: `BotBrain._wantSwitch` (anticarro solo contro
   i mezzi), in `_weaponTick` la speciale vale `specialValue` (+ bonus con mezzi nemici) solo se non ne ha già una.
 - Munizioni contate: arma con `reserve` (scorta massima, senza = infinite) e `resupply` (colpi per rifornimento,
-  default un caricatore). `player.reserve[id]`, `fillReserve(id)`, `addAmmo(id, n)` (fino a `reserve`),
+  default un caricatore). `player.reserve[id]`, `fillReserve(id)`, `addAmmo(id, n)` (fino a `reserveCapacity(id)`,
+  che applica il moltiplicatore del Supporto),
   `ammoMissing`, `loadedOf`, `outOfAmmo`, `primaryAmmoRatio`. Passando sopra a un'arma a terra uguale a una delle
   proprie si prendono i colpi (`Pickups._scavenge`, `ammoIn`; l'oggetto si svuota o sparisce, popup `pickup.ammo`);
   lo scambio con E vale solo per armi diverse. Rifornimento (`game.json -> ammo`): `Game.resupplyPoints(team)` =
@@ -708,5 +733,6 @@ tests/                test di regressione (node --test): static.test.mjs, browse
 - Fatto anche: addestramento guidato (13 esercizi sul campo d'addestramento, sergente istruttore, medaglia finale).
 - Fatto anche: munizioni contate per tutte le armi dei soldati (scorta, raccolta da armi uguali a terra,
   rifornimento alle bandiere possedute e alla base, bot che vanno a rifornirsi).
+- Fatto anche: classi Assalto, Genio, Supporto, Ricognitore e Medico, con scelta prima della partita e al rientro.
 - Non ancora presenti: asset grafici reali. (La mappa procedurale è stata scartata: niente card nel menu.)
 - Controlli touch (stick + pulsante ricarica) verificati dall'utente su un dispositivo reale (2026-11-02).

@@ -145,6 +145,7 @@
       "switchWeapon": "Switch weapon",
       "sprint": "Sprint",
       "squadOrder": "Squad order",
+      "classAbility": "Class ability",
       "pause": "Pause"
     }
   },
@@ -189,6 +190,26 @@
     "trainingSubtitle": "All exercises passed in {time}. Welcome to the front, soldier.",
     "trainingPlace": "{map}",
     "repeatTraining": "Train again"
+  },
+  "classes": {
+    "startLabel": "Starting class",
+    "label": "Class on deployment",
+    "assault": "Assault",
+    "assaultDesc": "Weapon selected in the Soldier menu and one extra grenade.",
+    "engineer": "Engineer",
+    "engineerDesc": "Automatic P90, pistol and anti-tank launcher. Use Switch weapon to cycle through them.",
+    "support": "Support",
+    "supportDesc": "Assault rifle with extra ammo. Class ability: deploy an ammo crate for allies.",
+    "recon": "Recon",
+    "reconDesc": "Semi-automatic marksman rifle. Aim at an enemy and use Class ability to spot them on the minimap.",
+    "medic": "Medic",
+    "medicDesc": "Automatic P90. Use Class ability to heal the nearest injured teammate in line of sight.",
+    "noInjuredAlly": "No injured allies in reach",
+    "allyHealed": "Ally healed (+{amount} HP)",
+    "recharge": "Ability ready in {seconds} s",
+    "supplyPlaced": "Ammo crate deployed",
+    "targetSpotted": "Enemy spotted",
+    "noTarget": "No enemy in your sights"
   },
   "deploy": {
     "title": "Deploy",
@@ -332,6 +353,8 @@
   },
   "weapons": {
     "pistol": "Pistol",
+    "p90": "P90",
+    "marksman": "Marksman rifle",
     "rifle": "Assault rifle",
     "shotgun": "Shotgun",
     "grenade": "Frag grenade",

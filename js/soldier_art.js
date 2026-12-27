@@ -435,6 +435,36 @@ function drawWeapon(cv, type, ox, oy, ang, mats) {
 
 // ---------- Il soldato ----------
 
+/** Colori e dettagli del profilo per gli sprite del giocatore visti dall'alto. */
+export function soldierSpriteStyle(look, cfg) {
+  const options = cfg.options || {};
+  const camo = options.camo?.[look.camo];
+  if (!camo) return null;
+  const tone = (color, step) => `rgb(${ramp(color)[step].join(',')})`;
+  const [base, dark, accent, light] = camo.colors;
+  const vest = options.vestColor?.[look.vestColor];
+  const vestColor = !vest || vest === 'camo' ? base : vest;
+  const skin = options.skin?.[look.skin] || '#d9a57f';
+  const boot = options.boots?.[look.boots] || '#b49b73';
+  const pattern = PATTERNS[camo.pattern] || PATTERNS.solid;
+  const colors = [base, dark, accent, light];
+  return {
+    uniform: base, camo: dark, camo2: light,
+    clothPixel: (x, y) => colors[pattern(x * 3, y * 3, 17)] || base,
+    trousers: base, trousersDark: tone(base, 2),
+    helmet: base, helmetDark: tone(base, 2), helmetLight: light,
+    vest: vestColor, vestDark: tone(vestColor, 2), vestShape: look.vest, vestCamo: vest === 'camo',
+    kit: look.headgear === 'boonie' ? 'boonie' : 'helmet',
+    headgear: look.headgear, eyewear: look.eyewear, beard: look.beard,
+    skin, beardColor: options.beardColor?.[look.beardColor],
+    glove: options.gloves?.[look.gloves] || skin,
+    boot, bootDark: tone(boot, 2), bootLight: tone(boot, 4),
+    headset: look.headset === 'on' ? cfg.materials?.headset : null,
+    shemagh: look.shemagh === 'on' ? cfg.materials?.shemagh?.[0] : null,
+    kneepad: look.kneepads === 'on' ? tone(vestColor, 2) : null,
+  };
+}
+
 /**
  * Disegna il soldato: look = { camo, vest, vestColor, headgear, eyewear, beard, beardColor, skin, gloves, boots,
  * headset, shemagh, kneepads } (id delle opzioni), cfg = config/soldier.json, weapon = rifle|shotgun|pistol.

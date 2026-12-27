@@ -356,6 +356,20 @@ export class TouchSticks {
       ctx.stroke();
     }
 
+    if (icon === 'supply' || icon === 'spot') {
+      const s = r * 0.4;
+      ctx.lineWidth = Math.max(2, r * 0.09);
+      ctx.strokeStyle = accent;
+      ctx.beginPath();
+      if (icon === 'supply') ctx.rect(x - s, y - s * 0.7, s * 2, s * 1.4);
+      else ctx.arc(x, y, s, 0, TAU);
+      ctx.moveTo(x - s * 0.45, y);
+      ctx.lineTo(x + s * 0.45, y);
+      ctx.moveTo(x, y - s * 0.45);
+      ctx.lineTo(x, y + s * 0.45);
+      ctx.stroke();
+    }
+
     if (icon === 'order') {
       // bandierina su un'asta (ordine alla squadra)
       const s = r * 0.42;

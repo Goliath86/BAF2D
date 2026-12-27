@@ -145,6 +145,7 @@
       "switchWeapon": "Cambia arma",
       "sprint": "Corsa",
       "squadOrder": "Ordine alla squadra",
+      "classAbility": "Abilità di classe",
       "pause": "Pausa"
     }
   },
@@ -189,6 +190,26 @@
     "trainingSubtitle": "Tutti gli esercizi superati in {time}. Benvenuto al fronte, soldato.",
     "trainingPlace": "{map}",
     "repeatTraining": "Ripeti l'addestramento"
+  },
+  "classes": {
+    "startLabel": "Classe iniziale",
+    "label": "Classe al rientro",
+    "assault": "Assalto",
+    "assaultDesc": "Arma scelta nel menu Soldato e una granata extra.",
+    "engineer": "Genio",
+    "engineerDesc": "P90 automatica, pistola e lanciarazzi anticarro. Usa Cambia arma per passare da un’arma all’altra.",
+    "support": "Supporto",
+    "supportDesc": "Fucile d’assalto con più munizioni. Abilità di classe: piazza una cassa per gli alleati.",
+    "recon": "Ricognitore",
+    "reconDesc": "Fucile di precisione semiautomatico. Mira a un nemico e usa Abilità di classe per segnalarlo sulla minimappa.",
+    "medic": "Medico",
+    "medicDesc": "P90 automatica. Usa Abilità di classe per curare il compagno ferito più vicino in linea di vista.",
+    "noInjuredAlly": "Nessun alleato ferito a portata",
+    "allyHealed": "Alleato curato (+{amount} PV)",
+    "recharge": "Abilità disponibile tra {seconds} s",
+    "supplyPlaced": "Cassa di munizioni piazzata",
+    "targetSpotted": "Nemico segnalato",
+    "noTarget": "Nessun nemico in mira"
   },
   "deploy": {
     "title": "Rientro",
@@ -332,6 +353,8 @@
   },
   "weapons": {
     "pistol": "Pistola",
+    "p90": "P90",
+    "marksman": "Fucile di precisione",
     "rifle": "Fucile d'assalto",
     "shotgun": "Fucile a pompa",
     "grenade": "Granata a frammentazione",

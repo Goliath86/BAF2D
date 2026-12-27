@@ -70,7 +70,8 @@ I tasti si possono cambiare da **Opzioni → Comandi** (due tasti per azione; sa
   cadenza, caricatore, gittata e ricarica), mimetica, tattico (portapiastre, pettorina, standard, pesante) e suo
   colore, copricapo, occhiali, barba e colore, carnagione, guanti, anfibi, cuffie, shemagh, ginocchiere; pulsante
   *Casuale*. Tutto salvato in localStorage; opzioni e colori in `config/soldier.json`, disegno in
-  `js/soldier_art.js`. Per ora solo arma e nome hanno effetto in partita.
+  `js/soldier_art.js`. L'aspetto salvato si riflette negli sprite del giocatore in partita, anche durante
+  cambio arma, ricarica e morte. Le fasce di squadra restano visibili. L'arma scelta qui è la dotazione di Assalto.
   Molte scelte si sbloccano salendo di grado (`unlocks` in `config/soldier.json`): quelle bloccate si vedono in
   anteprima col lucchetto e il grado richiesto; a fine partita compare l'elenco di quanto sbloccato.
 - **Medaglie**: 16 imprese in partita (primo sangue, doppia/tripla uccisione, serie senza morire, granatiere,

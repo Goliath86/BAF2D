@@ -75,21 +75,23 @@ export class Player {
     // Seconda arma: un'arma "special" (lanciarazzi) si porta in più di quella principale; quella non in mano sta
     // in holster = { id, ammo }. reserve = colpi di scorta delle armi con munizioni contate ("reserve" nel def;
     // senza, munizioni infinite).
-    this.holster = null;
+    this.stowedWeapons = [];
+    this.sidearmId = cfg.sidearm ?? null;
     this.reserve = {};
     this.switchCooldown = 0; // dopo un cambio d'arma non si spara per un attimo
     this.resupplyFlash = 0; // s di evidenza della scorta nell'HUD dopo un rifornimento
     this.equip(cfg.weapon);
+    if (this.sidearmId) this.giveSpecial(this.sidearmId);
     this.fillReserve(this.weapon.id);
 
     // Gambe opzionali su livello separato: ruotano verso la direzione di marcia
-    this.legs = cfg.legsSprite ? assets.sprite(cfg.legsSprite) : null;
+    this.legs = cfg.legsSprite ? assets.soldierSprite(cfg.legsSprite, team, cfg.soldierStyle) : null;
     this.legsAnim = this.legs ? new Animator(this.legs, 'idle') : null;
     this.legsAngle = 0;
     this.legsTurnSpeed = cfg.legsTurnSpeed ?? 14;
 
     // Corpo a terra dopo la morte (opzionale, lo disegna Game come cadavere)
-    this.deadSprite = cfg.deadSprite ? assets.sprite(cfg.deadSprite, team) : null;
+    this.deadSprite = cfg.deadSprite ? assets.soldierSprite(cfg.deadSprite, team, cfg.soldierStyle) : null;
     this.deathAngle = 0;
     this.backpedal = (cfg.backpedalAngleDeg ?? 100) * DEG;
   }
@@ -97,9 +99,9 @@ export class Player {
   /** Cambia squadra (debug): aggiorna gli sprite di busto e corpo. */
   setTeam(team) {
     this.team = team;
-    this.sprite = this.assets.sprite(this.weapon.bodySprite || this.cfg.sprite, team);
+    this.sprite = this.assets.soldierSprite(this.weapon.bodySprite || this.cfg.sprite, team, this.cfg.soldierStyle);
     this.anim.sprite = this.sprite;
-    if (this.cfg.deadSprite) this.deadSprite = this.assets.sprite(this.cfg.deadSprite, team);
+    if (this.cfg.deadSprite) this.deadSprite = this.assets.soldierSprite(this.cfg.deadSprite, team, this.cfg.soldierStyle);
   }
 
   /**
@@ -114,7 +116,7 @@ export class Player {
     this.ammo = Math.max(0, Math.min(weapon.magazine, ammo ?? weapon.magazine));
     this.reload?.sound?.stop(); // il cambio arma interrompe la ricarica (e il suo suono)
     this.reload = null;
-    this.sprite = this.assets.sprite(weapon.bodySprite || this.cfg.sprite, this.team);
+    this.sprite = this.assets.soldierSprite(weapon.bodySprite || this.cfg.sprite, this.team, this.cfg.soldierStyle);
     this.anim = new Animator(this.sprite, 'idle');
     this.cooldown = 0;
     this.casingTimer = null;
@@ -127,17 +129,23 @@ export class Player {
     return previous;
   }
 
-  // ---------- Due armi: principale + speciale ----------
+  // ---------- Arma principale, speciale e pistola di dotazione ----------
+
+  get holster() {
+    return this.stowedWeapons[0] ?? null;
+  }
+
+  get weaponIds() {
+    return [this.weapon.id, ...this.stowedWeapons.map(({ id }) => id)];
+  }
 
   /** Id dell'arma principale (in mano o nella fondina) e dell'arma speciale (o null). */
   get primaryId() {
-    if (!this.weapon.special) return this.weapon.id;
-    return this.holster && !this.weapons.get(this.holster.id).special ? this.holster.id : null;
+    return this.weaponIds.find((id) => id !== this.sidearmId && !this.weapons.get(id).special) ?? null;
   }
 
   get specialId() {
-    if (this.weapon.special) return this.weapon.id;
-    return this.holster && this.weapons.get(this.holster.id).special ? this.holster.id : null;
+    return this.weaponIds.find((id) => this.weapons.get(id).special) ?? null;
   }
 
   /** Porta un'arma che ferisce i mezzi (in mano o nella fondina). */
@@ -149,8 +157,8 @@ export class Player {
   /** Scambia l'arma in mano con quella nella fondina. */
   switchWeapon() {
     if (!this.holster || this.switchCooldown > 0) return false;
-    const h = this.holster;
-    this.holster = this.equip(h.id, h.ammo);
+    const h = this.stowedWeapons.shift();
+    this.stowedWeapons.push(this.equip(h.id, h.ammo));
     this.switchCooldown = this.cfg.switchTime ?? 0.5;
     return true;
   }
@@ -158,7 +166,7 @@ export class Player {
   /** Dà un'arma speciale nella fondina (es. bot anticarro a inizio vita), con la scorta piena. */
   giveSpecial(id) {
     const w = this.weapons.get(id);
-    this.holster = { id, ammo: w.magazine };
+    this.stowedWeapons.push({ id, ammo: w.magazine });
     this.fillReserve(id);
   }
 
@@ -166,21 +174,26 @@ export class Player {
 
   /** Scorta piena per l'arma "id" (armi con "reserve" nel def). */
   fillReserve(id) {
-    const w = this.weapons.get(id);
-    if (w.reserve !== undefined) this.reserve[id] = w.reserve;
+    const capacity = this.reserveCapacity(id);
+    if (capacity !== undefined) this.reserve[id] = capacity;
+  }
+
+  reserveCapacity(id) {
+    const base = this.weapons.get(id).reserve;
+    return base === undefined ? undefined : Math.round(base * (this.cfg.reserveFactor ?? 1));
   }
 
   /** Colpi nel caricatore dell'arma "id" che porta (in mano o nella fondina), o null se non la porta. */
   loadedOf(id) {
     if (this.weapon.id === id) return this.ammo;
-    return this.holster?.id === id ? this.holster.ammo : null;
+    return this.stowedWeapons.find((weapon) => weapon.id === id)?.ammo ?? null;
   }
 
   /** Colpi che mancano alla scorta dell'arma "id" (fino a "reserve"), 0 se è piena, non la porta o è infinita. */
   ammoMissing(id) {
-    const w = this.weapons.get(id);
-    if (w.reserve === undefined || this.loadedOf(id) === null) return 0;
-    return Math.max(0, w.reserve - (this.reserve[id] ?? 0));
+    const capacity = this.reserveCapacity(id);
+    if (capacity === undefined || this.loadedOf(id) === null) return 0;
+    return Math.max(0, capacity - (this.reserve[id] ?? 0));
   }
 
   /** Aggiunge fino a "n" colpi alla scorta dell'arma "id" (al massimo "reserve"); restituisce quanti ne ha presi. */
@@ -202,7 +215,7 @@ export class Player {
     if (!id) return 1;
     const w = this.weapons.get(id);
     if (w.reserve === undefined) return 1;
-    const max = w.reserve + w.magazine;
+    const max = this.reserveCapacity(id) + w.magazine;
     return max > 0 ? Math.min(1, ((this.loadedOf(id) ?? 0) + (this.reserve[id] ?? 0)) / max) : 1;
   }
 
@@ -219,17 +232,16 @@ export class Player {
       dropped.push({ id: p.id, ammo: p.ammo, reserve: this.reserve[p.id] });
       if (p.id !== id) delete this.reserve[p.id];
     };
-    if (w.special) {
-      if (this.weapon.special) info(this.equip(id, ammo)); // sostituisce la speciale in mano
-      else {
-        if (this.holster && this.weapons.get(this.holster.id).special) info(this.holster);
-        this.holster = this.equip(id, ammo); // la principale va nella fondina
-      }
-    } else if (this.weapon.special && this.holster) {
-      info(this.holster); // in mano la speciale: si cambia la principale nella fondina
-      this.holster = { id, ammo: ammo ?? w.magazine };
+    const replaced = w.special ? this.specialId : this.primaryId;
+    const index = this.stowedWeapons.findIndex((weapon) => weapon.id === replaced);
+    if (!w.special && index >= 0) {
+      info(this.stowedWeapons[index]);
+      this.stowedWeapons[index] = { id, ammo: ammo ?? w.magazine };
     } else {
-      info(this.equip(id, ammo));
+      if (index >= 0) info(this.stowedWeapons.splice(index, 1)[0]);
+      const previous = this.equip(id, ammo);
+      if (previous.id === replaced) info(previous);
+      else this.stowedWeapons.unshift(previous);
     }
     // la scorta arriva con l'arma (default piena)
     if (w.reserve !== undefined) this.reserve[id] = reserve ?? w.reserve;
@@ -241,8 +253,8 @@ export class Player {
     const w = this.weapon;
     if (!w.special || this.reload || this.ammo > 0 || (this.reserve[w.id] ?? 0) > 0 || !this.holster) return;
     delete this.reserve[w.id];
-    const h = this.holster;
-    this.holster = null;
+    const primary = this.stowedWeapons.findIndex(({ id }) => id === this.primaryId);
+    const [h] = this.stowedWeapons.splice(Math.max(0, primary), 1);
     this.equip(h.id, h.ammo);
     this.switchCooldown = this.cfg.switchTime ?? 0.5;
   }

@@ -94,9 +94,13 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.notEqual(before, after, "l'anteprima ricca non cambia la card");
     // "Inizia": il briefing si apre, la partita si prepara ferma, un tasto la fa partire
     await ev(`BAF2D_MENU._open('newGame'); BAF2D_MENU.choice.level = 'countryside'; BAF2D_MENU.choice.allies = 0; BAF2D_MENU.choice.enemies = 1;
+      document.querySelector('#newgame-class-choice [data-soldier-class="engineer"]').click();
       document.querySelector('[data-action="start"]').click()`);
     assert.ok(await ev(`!document.getElementById('overlay-briefing').classList.contains('hidden')`), 'briefing non visibile');
     assert.ok(await until('BAF2D_MENU.briefing?.ready === true', 10000), 'la partita non si prepara');
+    assert.deepEqual(await ev('({ id: BAF2D.player.classId, weapons: BAF2D.player.weaponIds })'),
+      { id: 'engineer', weapons: ['p90', 'pistol', 'launcher'] });
+    assert.equal(await ev("BAF2D_MENU.settings.get('soldierClass')"), 'engineer');
     assert.equal(await ev('BAF2D.suspended'), true, 'il gioco corre sotto al briefing');
     assert.ok((await ev(`document.getElementById('briefing-map').width`)) > 100, 'mappa del briefing non disegnata');
     await page.screenshot(path.join(OUT, 'briefing.png'));
@@ -109,7 +113,8 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.equal(await ev('BAF2D.suspended'), false, 'il gioco non riparte dopo il briefing');
     assert.equal(await ev('BAF2D_MENU.mode'), 'playing');
     assert.ok(await until(`document.getElementById('overlay-briefing').classList.contains('hidden')`, 3000), 'briefing rimasto a schermo');
-    await ev('BAF2D.suspended = true');
+    await ev(`BAF2D.suspended = true;
+      BAF2D_MENU.settings.set('soldierClass', BAF2D.config.classes.default)`);
   });
 
   for (const lvl of game.levels) {
@@ -918,6 +923,39 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.equal(opts.nums, 2);
   });
 
+  it('aspetto del soldato: le scelte salvate modificano busto, gambe e caduto e seguono il cambio arma', async () => {
+    await openGame();
+    const r = await ev(`(() => {
+      const m = BAF2D_MENU;
+      const g = BAF2D;
+      const previous = { ...m.look };
+      const sprites = p => [p.sprite, p.legs, p.deadSprite];
+      T.start('arena', { team: 'blue', allies: 1, enemies: 0 });
+      const before = sprites(g.player).map(s => s.image.toDataURL());
+      m.showMain();
+      m._open('soldier');
+      m.soldierRows.camo.prev.click();
+      m.soldierRows.headgear.prev.click();
+      m.soldierRows.boots.next.click();
+      T.start('arena', { team: 'blue', allies: 1, enemies: 0 });
+      const p = g.player;
+      const changed = sprites(p).map((s, i) => s.image.toDataURL() !== before[i]);
+      const standard = g.assets.sprite(p.sprite.name);
+      const bot = g.bots[0].unit;
+      const botUnchanged = bot.sprite === g.assets.sprite(bot.weapon.bodySprite, bot.team);
+      p.equip('pistol');
+      const pistolCustomized = p.sprite !== g.assets.sprite('soldier_pistol', p.team);
+      p.setTeam('red');
+      const teamSprite = p.sprite.name;
+      const sameStyle = p.sprite === g.assets.soldierSprite('soldier_pistol', 'red', p.cfg.soldierStyle);
+      m.look = previous;
+      m._saveLook();
+      return { changed, botUnchanged, pistolCustomized, teamSprite, sameStyle, frames: standard.frameCount };
+    })()`);
+    assert.deepEqual(r, { changed: [true, true, true], botUnchanged: true, pistolCustomized: true,
+      teamSprite: 'soldier_pistol@red', sameStyle: true, frames: 13 });
+  });
+
   it('animazioni del soldato: rinculo, colpito, lancio, caduta lontano dal colpo, pose dei caduti', async () => {
     await openGame();
     await T(`start('arena', { allies: 0, enemies: 0 })`);
@@ -1040,6 +1078,15 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await ev('BAF2D.player.damage(10000)');
     await T('step(0.2)');
     assert.ok(await ev('!!BAF2D.respawn && BAF2D_MENU.deploy.visible'), 'schermata di rientro non aperta');
+    assert.deepEqual(await ev('({ id: BAF2D.player.classId, grenades: BAF2D.player.grenades })'),
+      { id: 'assault', grenades: game.player.grenades + 1 });
+    await ev(`(() => {
+      const select = document.getElementById('deploy-class');
+      select.value = 'engineer';
+      select.dispatchEvent(new Event('change'));
+    })()`);
+    assert.equal(await ev('BAF2D.player.classId'), 'assault');
+    assert.equal(await ev("BAF2D_MENU.settings.get('soldierClass')"), 'engineer');
     await shot('deploy');
     const opts = await ev('BAF2D.deployOptions().map((o) => o.id)');
     assert.ok(opts.length >= 1, 'nessun punto di rientro');
@@ -1047,7 +1094,92 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await T(`step(${(game.death.respawnDelay ?? 3) + 0.5})`);
     const r = await ev('({ dead: BAF2D.player.dead, deploy: BAF2D_MENU.deploy.visible, respawn: !!BAF2D.respawn })');
     assert.deepEqual(r, { dead: false, deploy: false, respawn: false }, 'rientro non avvenuto');
+    assert.deepEqual(await ev('({ id: BAF2D.player.classId, primary: BAF2D.player.primaryId, special: BAF2D.player.specialId, reserve: BAF2D.player.reserve.launcher })'),
+      { id: 'engineer', primary: 'p90', special: 'launcher', reserve: 1 });
+    assert.deepEqual(await ev(`(() => {
+      const p = BAF2D.player;
+      p.ammo -= 1;
+      return Array.from({ length: 3 }, () => {
+        p.switchCooldown = 0;
+        p.switchWeapon();
+        return [p.weapon.id, p.ammo];
+      });
+    })()`), [['pistol', 12], ['launcher', 1], ['p90', 49]]);
     await assertSane('dopo il rientro');
+  });
+
+  it('classi: il Supporto rifornisce gli alleati e il Ricognitore segnala un nemico visibile', async () => {
+    await openGame();
+    const support = await ev(`(() => {
+      const g = BAF2D;
+      g.setSoldierClass('support');
+      T.start('arena', { allies: 1, enemies: 1 });
+      const p = g.player;
+      for (const { unit } of g.bots) {
+        Object.assign(unit, { x: p.x, y: p.y });
+        unit.reserve[unit.weapon.id] = 0;
+      }
+      const [ally, enemy] = [true, false].map((same) => g.bots.find(b => (b.team === p.team) === same).unit);
+      g._useClassAbility();
+      g._useClassAbility();
+      const boxes = g.pickups.list.filter(item => item.owner === p);
+      g._updatePickups(1 / 60);
+      return { reserve: p.reserve.rifle, boxes: boxes.length, ally: ally.reserve[ally.weapon.id] > 0,
+        enemy: enemy.reserve[enemy.weapon.id], uses: boxes[0].count };
+    })()`);
+    assert.deepEqual(support, { reserve: 180, boxes: 1, ally: true, enemy: 0, uses: 3 });
+    const recon = await ev(`(() => {
+      const g = BAF2D;
+      g.setSoldierClass('recon');
+      T.start('arena', { allies: 0, enemies: 1 });
+      const p = g.player;
+      const enemy = g.bots[0].unit;
+      p.angle = 0;
+      Object.assign(enemy, { x: p.x - 1, y: p.y });
+      g._useClassAbility();
+      const rejectedBehind = !g.classAbilityReady.spot;
+      enemy.x = p.x + 1;
+      g._useClassAbility();
+      const marked = g._minimapHud().enemies.some(e => e.x === enemy.x && e.y === enemy.y);
+      g.time += p.classAbility.duration + 0.1;
+      const expired = g._minimapHud().enemies.length === 0;
+      return { weapon: p.weapon.id, rejectedBehind, marked, expired };
+    })()`);
+    assert.deepEqual(recon, { weapon: 'marksman', rejectedBehind: true, marked: true, expired: true });
+  });
+
+  it('Medico: cura un alleato ferito in vista, rispetta la ricarica e il limite di vita', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      document.querySelector('#newgame-class-choice [data-soldier-class="medic"]').click();
+      T.start('arena', { allies: 2, enemies: 1 });
+      const p = g.player;
+      const [blocked, ally] = g.bots.filter(b => b.team === p.team).map(b => b.unit);
+      const enemy = g.bots.find(b => b.team !== p.team).unit;
+      Object.assign(blocked, { x: p.x + 1, y: p.y, health: 50 });
+      Object.assign(ally, { x: p.x + 2, y: p.y, health: 50 });
+      Object.assign(enemy, { x: p.x, y: p.y, health: 50 });
+      p.health = 50;
+      const hasLineOfSight = g._lineOfSight.bind(g);
+      g._lineOfSight = (x, y, tx, ty) => tx !== blocked.x && hasLineOfSight(x, y, tx, ty);
+      g._useClassAbility();
+      const afterHeal = ally.health;
+      g._useClassAbility();
+      const duringCooldown = ally.health;
+      g.time = g.classAbilityReady.heal;
+      g._useClassAbility();
+      const atFullHealth = ally.health;
+      g.time = g.classAbilityReady.heal;
+      ally.health = 0;
+      g._useClassAbility();
+      const reusedWithoutTarget = g.classAbilityReady.heal > g.time;
+      return { id: p.classId, afterHeal, duringCooldown, atFullHealth, reusedWithoutTarget,
+        blocked: blocked.health, enemy: enemy.health, medic: p.health, dead: ally.dead };
+    })()`);
+    assert.deepEqual(result, { id: 'medic', afterHeal: 90, duringCooldown: 90, atFullHealth: 100,
+      reusedWithoutTarget: false, blocked: 50, enemy: 50, medic: 50, dead: true });
+    await ev("BAF2D_MENU.settings.set('soldierClass', BAF2D.config.classes.default)");
   });
 
   it('squadra del giocatore: parte con iniziativa libera (va sulle bandiere da sola), gli ordini cambiano a giro', async () => {

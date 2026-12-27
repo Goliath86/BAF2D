@@ -75,7 +75,9 @@ export class Squad {
 
   /** Dimentica i nemici morti o non visti da più di "memory" secondi. */
   update(time, memory) {
-    for (const [e, c] of this.contacts) if (e.dead || e.destroyed || time - c.time > memory) this.contacts.delete(e);
+    for (const [e, c] of this.contacts) {
+      if (e.dead || e.destroyed || (time - c.time > memory && time >= (c.markedUntil ?? 0))) this.contacts.delete(e);
+    }
   }
 
   // ---------- Piano anticarro ----------

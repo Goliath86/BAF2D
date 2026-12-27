@@ -6,7 +6,7 @@
 const $ = (id) => document.getElementById(id);
 
 export class DeployScreen {
-  constructor({ game, i18n }) {
+  constructor({ game, i18n, settings }) {
     this.game = game;
     this.i18n = i18n;
     this.root = $('overlay-deploy');
@@ -15,6 +15,9 @@ export class DeployScreen {
     this.timer = $('deploy-timer');
     this.killed = $('deploy-killed');
     this.go = $('deploy-go');
+    this.classPicker = $('deploy-class-picker');
+    this.classSelect = $('deploy-class');
+    this.classDescription = $('deploy-class-description');
     this.visible = false;
     this.options = [];
     this.buttons = new Map(); // id -> bottone della lista
@@ -24,6 +27,12 @@ export class DeployScreen {
     // niente stick né spari sotto la schermata
     this.root.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.go.addEventListener('click', () => this.confirm());
+    this.classSelect.addEventListener('change', () => {
+      if (!this.visible || !game.respawn || game.training) return;
+      if (!game.setSoldierClass(this.classSelect.value)) return;
+      settings.set('soldierClass', game.soldierClass);
+      this._describeClass();
+    });
     this.canvas.addEventListener('click', (e) => this._onMapClick(e));
     this._onKey = this._onKey.bind(this);
   }
@@ -32,6 +41,13 @@ export class DeployScreen {
     if (this.visible) return;
     this.visible = true;
     this.listKey = '';
+    const roles = Object.entries(this.game.config.classes?.roles || {});
+    this.classPicker.hidden = !!this.game.training || !roles.length;
+    if (!this.classPicker.hidden) {
+      this.classSelect.replaceChildren(...roles.map(([id, role]) => new Option(this.i18n.t(role.name), id)));
+      this.classSelect.value = this.game.soldierClass;
+      this._describeClass();
+    }
     this.root.classList.remove('hidden');
     window.addEventListener('keydown', this._onKey);
     const loop = () => {
@@ -66,8 +82,13 @@ export class DeployScreen {
     this.game.chooseDeploy(id, !!this.game.respawn?.confirmed);
   }
 
+  _describeClass() {
+    const role = this.game.config.classes.roles[this.game.soldierClass];
+    this.classDescription.textContent = role ? this.i18n.t(role.description) : '';
+  }
+
   _onKey(e) {
-    if (!this.visible || e.repeat) return;
+    if (!this.visible || e.repeat || e.target === this.classSelect) return;
     const enabled = this.options.filter((o) => o.ok);
     const r = this.game.respawn;
     if (/^Digit[1-9]$/.test(e.code) || /^Numpad[1-9]$/.test(e.code)) {

@@ -292,6 +292,20 @@ body.match-over #overlay-matchend {
   scrollbar-width: thin;
 }
 
+.deploy-class:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.deploy-class select {
+  width: 100%;
+  min-height: 32px;
+  background: #171b25;
+  color: inherit;
+  font: inherit;
+}
+
 .deploy-option {
   display: flex;
   align-items: center;

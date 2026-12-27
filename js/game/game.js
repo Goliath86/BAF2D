@@ -120,6 +120,7 @@ export class Game {
     this.autoReload = !!config.player?.autoReload;
     // soldato personalizzato dal menu (schermata "Soldato"): arma di partenza e nome in classifica
     this.loadout = { weapon: null, name: '' };
+    this.soldierClass = config.classes?.default;
 
     // Punteggi della partita (game.json -> scoring) e carriera del giocatore (gradi, ranks.js)
     this.scoringCfg = config.scoring || {};
@@ -242,6 +243,7 @@ export class Game {
     this.destruction = new Destruction({ ...dc, enabled: dc.enabled !== false && this.level.destructible !== false }, this.map, this.nav,
       (tx, ty, material, x, y) => this._onTileBreak(tx, ty, material, x, y));
     this.ctf.reset();
+    this.classAbilityReady = {};
     this.squads = {};
     for (const t of this.ctf.teamIds) this.squads[t] = new Squad(t);
     this.playerBrain = null;
@@ -438,16 +440,37 @@ export class Game {
   }
 
   /** Soldato del giocatore dal menu: { weapon (id con "loadout" in weapons.json), name } (vale dalla prossima partita). */
-  setLoadout({ weapon = null, name = '' } = {}) {
+  setLoadout({ weapon = null, name = '', style = null } = {}) {
     const ok = weapon && this.weapons.has(weapon) && this.weapons.get(weapon).loadout;
-    this.loadout = { weapon: ok ? weapon : null, name: String(name || '').trim() };
+    this.loadout = { weapon: ok ? weapon : null, name: String(name || '').trim(), style };
+  }
+
+  setSoldierClass(id) {
+    if (!Object.hasOwn(this.config.classes?.roles || {}, id)) return false;
+    this.soldierClass = id;
+    return true;
   }
 
   _spawnPlayer(x, y) {
     // arma di partenza scelta nel menu (non nella partita dimostrativa)
     const w = !this.attract && this.loadout.weapon;
-    const cfg = w ? { ...this.config.player, weapon: w } : this.config.player;
+    const role = !this.attract && !this.training ? this.config.classes?.roles[this.soldierClass] : null;
+    const base = this.config.player;
+    const cfg = {
+      ...base,
+      weapon: role?.weapon ?? (w || base.weapon),
+      sidearm: role?.sidearm,
+      reserveFactor: role?.reserveFactor,
+      soldierStyle: this.attract ? null : this.loadout.style,
+      grenades: (base.grenades ?? 2) + (role?.extraGrenades ?? 0),
+    };
     this.player = new Player(cfg, x, y, this.assets, this.weapons, this.grenadeTypes, this.playerTeam);
+    this.player.classId = role ? this.soldierClass : null;
+    this.player.classAbility = role?.ability ?? null;
+    if (role?.special) {
+      this.player.giveSpecial(role.special);
+      if (role.specialReserve != null) this.player.reserve[role.special] = role.specialReserve;
+    }
     this.player.combatant = this.playerRecord;
     this.player.autoReloadEmpty = this.autoReload && !this.attract;
     this.squads[this.playerTeam]?.replan(); // la squadra segue il nuovo soldato del giocatore
@@ -969,6 +992,7 @@ export class Game {
       this._updateVehicles(dt);
       // ordine alla squadra (T / pulsante touch)
       if (!this.attract && !this.player.dead && this.input.wasPressed('squadOrder')) this._issueOrder();
+      if (input.wasPressed('classAbility')) this._useClassAbility();
       if (this.player.dead && !this.respawn) this._onPlayerDeath();
       this._updatePickups(dt);
       if (this.training) {
@@ -1394,6 +1418,76 @@ export class Game {
     if (this.squadCfg.orderSound) this.audio.play(this.squadCfg.orderSound);
   }
 
+  _useClassAbility() {
+    const p = this.player;
+    const ability = p.classAbility;
+    if (!ability || p.dead || p.vehicle) return;
+    const ready = this.classAbilityReady[ability.type] ?? 0;
+    if (this.time < ready) {
+      this.hud.notify(this.i18n.t('classes.recharge', { seconds: Math.ceil(ready - this.time) }));
+      return;
+    }
+
+    if (ability.type === 'supply') {
+      this.pickups.dropSupply(p, ability);
+      this.hud.notify(this.i18n.t('classes.supplyPlaced'));
+    } else if (ability.type === 'spot') {
+      const target = this._classSpotTarget(p, ability);
+      if (!target) {
+        this.hud.notify(this.i18n.t('classes.noTarget'));
+        return;
+      }
+      const squad = this.squads[p.team];
+      squad.report(target, this.time);
+      squad.contact(target).markedUntil = this.time + ability.duration;
+      this.hud.notify(this.i18n.t('classes.targetSpotted'));
+    } else if (ability.type === 'heal') {
+      const target = this._classHealTarget(p, ability.range);
+      if (!target) {
+        this.hud.notify(this.i18n.t('classes.noInjuredAlly'));
+        return;
+      }
+      const amount = target.heal(ability.amount);
+      this.hud.notify(this.i18n.t('classes.allyHealed', { amount }));
+    } else return;
+
+    this.classAbilityReady[ability.type] = this.time + ability.recharge;
+  }
+
+  _classHealTarget(medic, range) {
+    let bestDistance = range;
+    let target = null;
+    for (const { unit } of this.bots) {
+      if (unit.team !== medic.team || unit.dead || unit.vehicle || unit.health >= unit.maxHealth) continue;
+      const distance = Math.hypot(unit.x - medic.x, unit.y - medic.y);
+      if (distance > bestDistance || !this._lineOfSight(medic.x, medic.y, unit.x, unit.y)) continue;
+      bestDistance = distance;
+      target = unit;
+    }
+    return target;
+  }
+
+  _classSpotTarget(p, ability) {
+    const x = Math.cos(p.angle);
+    const y = Math.sin(p.angle);
+    const { camera, display } = this;
+    let bestAim = Math.cos(ability.aimDeg * Math.PI / 180);
+    let target = null;
+    for (const u of this.units) {
+      if (u.dead || u.team === p.team || u.vehicle) continue;
+      if (u.x < camera.x || u.x >= camera.x + display.width || u.y < camera.y || u.y >= camera.y + display.height) continue;
+      const dx = u.x - p.x;
+      const dy = u.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d === 0 || d > ability.range) continue;
+      const aim = (dx * x + dy * y) / d;
+      if (aim <= bestAim || !this._lineOfSight(p.x, p.y, u.x, u.y)) continue;
+      bestAim = aim;
+      target = u;
+    }
+    return target;
+  }
+
   /** Testo dell'ordine attuale: "Squadra: seguitemi" / "iniziativa libera" / "attaccate B" / "difendete B". */
   _orderText() {
     const o = this.squadOrder;
@@ -1528,9 +1622,9 @@ export class Game {
       const s = spot(first);
       this.pickups.dropWeapon(p.weapon.id, p.ammo, s.x, s.y, a + s.side * (0.8 + Math.random()), p.reserve[p.weapon.id] ?? null);
       // seconda arma (fondina): cade poco più in là
-      if (p.holster) {
-        const h = p.holster;
-        this.pickups.dropWeapon(h.id, h.ammo, s.x + Math.cos(a) * 6, s.y + Math.sin(a) * 6, a + Math.PI / 3, p.reserve[h.id] ?? null);
+      for (const [i, h] of p.stowedWeapons.entries()) {
+        const offset = (i + 1) * 6;
+        this.pickups.dropWeapon(h.id, h.ammo, s.x + Math.cos(a) * offset, s.y + Math.sin(a) * offset, a + Math.PI / 3, p.reserve[h.id] ?? null);
       }
     }
     if (g.dropGrenades !== false && p.grenades > 0) {
@@ -1658,7 +1752,7 @@ export class Game {
       if (u.resupplyTimer < interval) continue;
       u.resupplyTimer -= interval;
       let got = 0;
-      for (const id of [u.weapon.id, u.holster?.id]) {
+      for (const id of u.weaponIds) {
         if (!id) continue;
         const w = this.weapons.get(id);
         got += u.addAmmo(id, w.resupply ?? w.magazine);
@@ -1724,7 +1818,7 @@ export class Game {
   /** L'unità prende l'arma "item" (con i colpi rimasti) e lascia a terra quella che impugnava. */
   _swapWeapon(u, item) {
     // (da un'arma uguale alle proprie si prendono solo i colpi passandoci sopra: Pickups.update)
-    if (item.weapon === u.primaryId || item.weapon === u.specialId) return;
+    if (u.loadedOf(item.weapon) !== null) return;
     this.pickups.take(item);
     const dropped = u.pickUp(item.weapon, item.ammo ?? undefined, item.reserve ?? undefined);
     for (const d of dropped) this.pickups.dropWeapon(d.id, d.ammo, u.x, u.y, u.angle + Math.PI / 2, d.reserve ?? null);
@@ -2496,6 +2590,7 @@ export class Game {
             : { icon: 'rocket', disabled: true },
           pickup: { hidden: false, icon: 'exit' },
           switchWeapon: { hidden: true },
+          classAbility: { hidden: true },
         });
       } else {
         input.sticks.draw(ui, {
@@ -2505,10 +2600,18 @@ export class Game {
           pickup: { hidden: !this.pickupOffer && !this.vehicleOffer, icon: this.vehicleOffer ? 'enter' : 'pickup' },
           switchWeapon: { hidden: !p.holster }, // solo con due armi
           squadOrder: { hidden: !this.bots.some((b) => b.playerSquad) },
+          classAbility: this._touchClassAbility(p),
         });
       }
     }
     if (this.debug) this._drawDebug(ui);
+  }
+
+  _touchClassAbility(p) {
+    const a = p.classAbility;
+    if (!a) return { hidden: true };
+    const remaining = (this.classAbilityReady[a.type] ?? 0) - this.time;
+    return { hidden: false, icon: a.type, disabled: remaining > 0, progress: 1 - remaining / a.recharge };
   }
 
   /** Segno sopra la testa dei compagni di squadra (colore squad.color), anche quando sono a bordo di un mezzo. */
@@ -2543,7 +2646,7 @@ export class Game {
     const enemies = [];
     if (sq) {
       for (const [e, k] of sq.contacts) {
-        if (e.dead || e.destroyed || this.time - k.time > memory) continue;
+        if (e.dead || e.destroyed || (this.time - k.time > memory && this.time >= (k.markedUntil ?? 0))) continue;
         enemies.push({ x: k.x, y: k.y, vehicle: !!e.isVehicle });
       }
     }

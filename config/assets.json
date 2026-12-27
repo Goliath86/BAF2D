@@ -39,6 +39,11 @@
       "src": null,
       "placeholder": { "weapon": "pistol" }
     },
+    "soldier_p90": {
+      "extends": "soldier_rifle",
+      "src": null,
+      "placeholder": { "weapon": "p90" }
+    },
     "soldier_shotgun": {
       "extends": "soldier_rifle",
       "src": null,
@@ -104,6 +109,11 @@
       "extends": "pickup_rifle",
       "src": null,
       "placeholder": { "weapon": "pistol" }
+    },
+    "pickup_p90": {
+      "extends": "pickup_rifle",
+      "src": null,
+      "placeholder": { "weapon": "p90" }
     },
     "pickup_shotgun": {
       "extends": "pickup_rifle",

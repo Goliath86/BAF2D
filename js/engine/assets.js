@@ -41,6 +41,8 @@ export class Assets {
   constructor() {
     this.sprites = new Map();
     this.tilesets = new Map();
+    this.spriteDefs = new Map();
+    this.soldierSprites = new WeakMap();
   }
 
   /**
@@ -77,11 +79,16 @@ export class Assets {
   }
 
   async _loadSprite(name, def) {
+    if (def.placeholder?.shape?.startsWith('soldier_')) this.spriteDefs.set(name, def);
     const image = (await tryLoadImage(def.src)) || createSpritePlaceholder(def);
+    this.sprites.set(name, this._makeSprite(name, def, image));
+  }
+
+  _makeSprite(name, def, image) {
     const fw = def.frameWidth || image.width;
     const fh = def.frameHeight || image.height;
     const cols = Math.max(1, Math.floor(image.width / fw));
-    this.sprites.set(name, {
+    return {
       name,
       image,
       fw,
@@ -92,7 +99,20 @@ export class Assets {
       variants: Math.max(1, def.variants ?? def.placeholder?.sheetVariants ?? 1),
       origin: def.origin || [fw / 2, fh / 2],
       animations: def.animations || { default: { frames: [0], fps: 1 } },
-    });
+    };
+  }
+
+  soldierSprite(name, team, style) {
+    const base = this.sprite(name, team);
+    const def = this.spriteDefs.get(base.name);
+    if (!style || !def) return base;
+    let sprites = this.soldierSprites.get(style);
+    if (!sprites) this.soldierSprites.set(style, sprites = new Map());
+    if (!sprites.has(base.name)) {
+      const styled = { ...def, placeholder: { ...def.placeholder, ...style } };
+      sprites.set(base.name, this._makeSprite(base.name, styled, createSpritePlaceholder(styled)));
+    }
+    return sprites.get(base.name);
   }
 
   async _loadTileset(name, def) {

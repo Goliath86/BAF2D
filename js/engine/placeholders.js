@@ -227,6 +227,17 @@ const GUNS = {
       rect(g, x + 13, cy - 1, 1, 1, p.gunDark); // volata
     },
   },
+  p90: {
+    length: 11,
+    draw(g, x, cy, p, noMag = false) {
+      rect(g, x, cy - 1, 9, 3, p.gun);
+      rect(g, x, cy + 1, 8, 1, p.gunDark);
+      rect(g, x + 2, cy, 2, 1, p.gunDark);
+      if (!noMag) rect(g, x + 1, cy - 1, 6, 1, p.gunLight);
+      rect(g, x + 7, cy - 2, 2, 1, p.gunDark);
+      rect(g, x + 9, cy - 1, 2, 1, p.gunDark);
+    },
+  },
   shotgun: {
     length: 14,
     draw(g, x, cy, p) {
@@ -288,6 +299,14 @@ const GRIPS = {
     hidesMag: true,
     carry: 'mag',
   }),
+  p90: (cx, cy, bx) => ({
+    gunX: cx - 2,
+    right: { shoulder: [bx, cy + 4], hand: [cx + 1, cy + 1], glove: [cx + 1, cy] },
+    left: { shoulder: [bx, cy - 6], hand: [cx + 4, cy - 2], glove: [cx + 5, cy - 2] },
+    reloadCycles: 1,
+    hidesMag: true,
+    carry: 'mag',
+  }),
   shotgun: (cx, cy, bx) => ({
     gunX: cx - 2,
     right: { shoulder: [bx, cy + 4], hand: [cx + 2, cy + 1], glove: [cx + 2, cy] },
@@ -336,6 +355,32 @@ function teamStripe(g, hx, hy, p, half = 3) {
   rect(g, hx - 1, hy - half + 1, 1, 2, p.teamLight);
 }
 
+function drawHeadDetails(g, hx, hy, p, stripe) {
+  if (p.headgear) {
+    rect(g, hx + 3, hy - 2, 1, 4, p.skin);
+    if (p.shemagh) rect(g, hx - 4, hy - 2, 1, 4, p.shemagh);
+    if (p.headset) {
+      rect(g, hx - 2, hy - 4, 2, 1, p.headset);
+      rect(g, hx - 2, hy + 3, 2, 1, p.headset);
+    }
+    if (p.beard && p.beard !== 'none') {
+      const width = { stubble: 1, goatee: 2, short: 3, full: 4 }[p.beard] || 1;
+      rect(g, hx + 4, hy - Math.floor(width / 2), 1, width, p.beardColor || p.gunDark);
+    }
+    if (p.eyewear && p.eyewear !== 'none') {
+      const lens = { sunglasses: p.gunDark, ballistic: '#9b8a52', goggles: '#546762' }[p.eyewear];
+      rect(g, hx + 3, hy - 2, 1, 1, lens);
+      rect(g, hx + 3, hy + 1, 1, 1, lens);
+      if (p.eyewear === 'goggles') rect(g, hx + 2, hy - 2, 1, 4, lens);
+    }
+    if (p.headgear === 'helmetNvg') {
+      rect(g, hx + 4, hy - 3, 1, 1, p.gun);
+      rect(g, hx + 4, hy + 2, 1, 1, p.gun);
+    }
+  }
+  if (p.team) teamStripe(g, hx, hy, p, stripe);
+}
+
 /**
  * Testa vista dall'alto (guarda a destra), centro hx,hy. kit "helmet" = elmetto con rete mimetica, bordo
  * frontale e attacco del visore; "boonie" = cappello a tesa larga (sagoma più grande e piatta) con corona.
@@ -356,7 +401,15 @@ function drawHead(g, hx, hy, p, kit) {
       const a = r() * Math.PI * 2;
       rect(g, Math.floor(hx + Math.cos(a) * 3.4), Math.floor(hy + Math.sin(a) * 3.4), 1, 1, k % 2 ? p.camo : p.camo2);
     }
-    if (p.team) teamStripe(g, hx, hy, p, 2);
+    drawHeadDetails(g, hx, hy, p, 2);
+    return;
+  }
+  if (p.headgear === 'cap') {
+    disc(g, hx, hy, 4, ring);
+    disc(g, hx - 0.5, hy, 3.2, p.helmet);
+    rect(g, hx + 1, hy - 2, 5, 4, p.helmetDark);
+    rect(g, hx - 2, hy - 2, 2, 1, p.helmetLight);
+    drawHeadDetails(g, hx, hy, p, 2);
     return;
   }
   disc(g, hx, hy, 4.5, ring);
@@ -371,7 +424,7 @@ function drawHead(g, hx, hy, p, kit) {
   rect(g, hx - 2, hy - 3, 2, 1, p.helmetLight);
   rect(g, hx - 3, hy - 2, 1, 2, p.helmetLight);
   rect(g, hx + 4, hy - 1, 1, 2, p.gunDark); // attacco del visore notturno
-  if (p.team) teamStripe(g, hx, hy, p, 3);
+  drawHeadDetails(g, hx, hy, p, 3);
 }
 
 /**
@@ -445,7 +498,7 @@ const SPRITE_SHAPES = {
       const y = cy - 6 + Math.floor(r() * 12);
       const dx = (x + 0.5 - bx) / 3.5;
       const dy = (y + 0.5 - cy) / 6;
-      if (dx * dx + dy * dy <= 0.8) rect(g, x, y, 1, 1, k % 2 ? p.camo : p.camo2);
+      if (dx * dx + dy * dy <= 0.8) rect(g, x, y, 1, 1, p.clothPixel?.(x, y) || (k % 2 ? p.camo : p.camo2));
     }
 
     // spallacci dello zaino sopra le spalle
@@ -453,11 +506,19 @@ const SPRITE_SHAPES = {
     rect(g, bx - 3, cy + 4, 3, 1, pkDark);
 
     // giubbotto tattico: piastra centrale e giberne dei caricatori che sporgono sotto l'elmetto
-    rect(g, bx - 2, cy - 5, 4, 10, p.vest);
-    rect(g, bx - 1, cy - 5, 1, 2, p.vestDark);
-    rect(g, bx + 1, cy - 5, 1, 2, p.vestDark);
-    rect(g, bx - 1, cy + 3, 1, 2, p.vestDark);
-    rect(g, bx + 1, cy + 3, 1, 2, p.vestDark);
+    const vestHalf = { slick: 3, rig: 4, heavy: 6 }[p.vestShape] ?? 5;
+    rect(g, bx - 2, cy - vestHalf, 4, vestHalf * 2, p.vest);
+    if (p.vestCamo) {
+      for (let y = cy - vestHalf; y < cy + vestHalf; y++) {
+        rect(g, bx - 2, y, 1, 1, p.clothPixel(bx - 2, y));
+      }
+    }
+    if (p.vestShape !== 'slick') {
+      for (const x of [bx - 1, bx + 1]) {
+        rect(g, x, cy - vestHalf, 1, 2, p.vestDark);
+        rect(g, x, cy + vestHalf - 2, 1, 2, p.vestDark);
+      }
+    }
     // borraccia al fianco (dietro, in basso) col tappo
     disc(g, bx - 3, cy + 5.5, 1.4, p.canteen || '#55603a');
     rect(g, bx - 3, cy + 5, 1, 1, p.canteenCap || '#2a2e1e');
@@ -539,11 +600,15 @@ const SPRITE_SHAPES = {
       const x0 = Math.min(cx - 2, foot);
       const x1 = Math.max(cx + 1, foot);
       rect(g, x0, y0, x1 - x0 + 1, 3, p.trousers);
+      if (p.clothPixel) {
+        for (let x = x0; x <= x1; x++) rect(g, x, y0, 1, 1, p.clothPixel(x, y0));
+      }
       rect(g, x0, y0 + 2, x1 - x0 + 1, 1, p.trousersDark);
       // anfibio
       const bx = off >= 0 ? foot - 1 : foot - 2;
       rect(g, bx, y0, 4, 3, lifted ? p.bootLight : p.boot);
       rect(g, off >= 0 ? bx + 3 : bx, y0, 1, 3, p.bootDark); // punta / tacco
+      if (p.kneepad) rect(g, off >= 0 ? bx - 1 : bx + 4, y0, 1, 2, p.kneepad);
     };
     leg(cy - 4, offL, liftL); // gamba sinistra (in alto, guardando a destra)
     leg(cy + 1, offR, liftR); // gamba destra
@@ -600,7 +665,7 @@ const SPRITE_SHAPES = {
       const y = cy - 4 + Math.floor(r() * 9);
       const dx = (x + 0.5 - tx) / 4;
       const dy = (y + 0.5 - cy) / ry;
-      if (dx * dx + dy * dy <= 0.7) rect(g, x, y, 1, 1, n % 2 ? p.camo : p.camo2);
+      if (dx * dx + dy * dy <= 0.7) rect(g, x, y, 1, 1, p.clothPixel?.(x, y) || (n % 2 ? p.camo : p.camo2));
     }
     if (pose.prone) {
       rect(g, tx - 2, cy - 3, 5, 6, pk);
