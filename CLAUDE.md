@@ -388,9 +388,10 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   - **Supporto** — fucile d'assalto con scorta iniziale e capacità aumentate del 50%.
     `Pickups.dropSupply` piazza una cassa per gli alleati vicini con quattro usi e durata di 20 s.
     Ricarica dell'abilità di 30 s.
-  - **Ricognitore** — fucile di precisione semiautomatico. Segnala un nemico visibile nella direzione
-    della mira. `Squad.report` condivide l'ultima posizione nota e la minimappa la mostra per 6 s.
-    Ricarica dell'abilità di 10 s.
+  - **Ricognitore** — fucile di precisione semiautomatico (100 danni, 0,8 colpi/s, caricatore da 5) e pistola.
+    L'abilità alza la camera con `Display.setFocusZoom` e porta la simulazione a ×0,5 per 5 s di gioco non
+    in pausa. Alla scadenza, alla morte o quando sale su un mezzo torna l'altezza normale. Ricarica
+    dell'abilità di 10 s di simulazione.
   - **Medico** — P90. Cura fino a 40 PV del compagno ferito più vicino entro 48 px e in linea di vista,
     tramite `Player.heal`. Il bersaglio deve essere vivo e a piedi. Ricarica dell'abilità di 12 s.
   L'azione `classAbility` (C rimappabile o pulsante touch contestuale) richiama `Game._useClassAbility`.

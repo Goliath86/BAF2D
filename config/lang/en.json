@@ -201,15 +201,14 @@
     "support": "Support",
     "supportDesc": "Assault rifle with extra ammo. Class ability: deploy an ammo crate for allies.",
     "recon": "Recon",
-    "reconDesc": "Semi-automatic marksman rifle. Aim at an enemy and use Class ability to spot them on the minimap.",
+    "reconDesc": "One-shot marksman rifle and pistol. The ability raises the camera and halves game speed for 5 seconds.",
     "medic": "Medic",
     "medicDesc": "Automatic P90. Use Class ability to heal the nearest injured teammate in line of sight.",
     "noInjuredAlly": "No injured allies in reach",
     "allyHealed": "Ally healed (+{amount} HP)",
     "recharge": "Ability ready in {seconds} s",
     "supplyPlaced": "Ammo crate deployed",
-    "targetSpotted": "Enemy spotted",
-    "noTarget": "No enemy in your sights"
+    "focusActive": "Wider view · half speed"
   },
   "deploy": {
     "title": "Deploy",

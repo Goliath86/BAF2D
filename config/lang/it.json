@@ -201,15 +201,14 @@
     "support": "Supporto",
     "supportDesc": "Fucile d’assalto con più munizioni. Abilità di classe: piazza una cassa per gli alleati.",
     "recon": "Ricognitore",
-    "reconDesc": "Fucile di precisione semiautomatico. Mira a un nemico e usa Abilità di classe per segnalarlo sulla minimappa.",
+    "reconDesc": "Fucile di precisione letale con un colpo e pistola. L’abilità alza la camera e dimezza la velocità di gioco per 5 secondi.",
     "medic": "Medico",
     "medicDesc": "P90 automatica. Usa Abilità di classe per curare il compagno ferito più vicino in linea di vista.",
     "noInjuredAlly": "Nessun alleato ferito a portata",
     "allyHealed": "Alleato curato (+{amount} PV)",
     "recharge": "Abilità disponibile tra {seconds} s",
     "supplyPlaced": "Cassa di munizioni piazzata",
-    "targetSpotted": "Nemico segnalato",
-    "noTarget": "Nessun nemico in mira"
+    "focusActive": "Visuale ampliata · tempo ×0,5"
   },
   "deploy": {
     "title": "Rientro",

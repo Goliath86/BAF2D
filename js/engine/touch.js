@@ -356,17 +356,29 @@ export class TouchSticks {
       ctx.stroke();
     }
 
-    if (icon === 'supply' || icon === 'spot') {
+    if (icon === 'supply') {
       const s = r * 0.4;
       ctx.lineWidth = Math.max(2, r * 0.09);
       ctx.strokeStyle = accent;
       ctx.beginPath();
-      if (icon === 'supply') ctx.rect(x - s, y - s * 0.7, s * 2, s * 1.4);
-      else ctx.arc(x, y, s, 0, TAU);
+      ctx.rect(x - s, y - s * 0.7, s * 2, s * 1.4);
       ctx.moveTo(x - s * 0.45, y);
       ctx.lineTo(x + s * 0.45, y);
       ctx.moveTo(x, y - s * 0.45);
       ctx.lineTo(x, y + s * 0.45);
+      ctx.stroke();
+    }
+
+    if (icon === 'focus') {
+      const s = r * 0.42;
+      ctx.lineWidth = Math.max(2, r * 0.09);
+      ctx.strokeStyle = accent;
+      ctx.beginPath();
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        ctx.moveTo(x + dx * s * 0.45, y + dy * s);
+        ctx.lineTo(x + dx * s, y + dy * s);
+        ctx.lineTo(x + dx * s, y + dy * s * 0.45);
+      }
       ctx.stroke();
     }
 

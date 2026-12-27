@@ -1108,7 +1108,7 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await assertSane('dopo il rientro');
   });
 
-  it('classi: il Supporto rifornisce gli alleati e il Ricognitore segnala un nemico visibile', async () => {
+  it('Supporto: la cassa rifornisce gli alleati e rispetta la ricarica', async () => {
     await openGame();
     const support = await ev(`(() => {
       const g = BAF2D;
@@ -1128,24 +1128,45 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
         enemy: enemy.reserve[enemy.weapon.id], uses: boxes[0].count };
     })()`);
     assert.deepEqual(support, { reserve: 180, boxes: 1, ally: true, enemy: 0, uses: 3 });
+  });
+
+  it('Ricognitore: visuale più ampia e simulazione a metà velocità per cinque secondi, fucile letale e pistola', async () => {
+    await openGame();
     const recon = await ev(`(() => {
       const g = BAF2D;
+      const { display } = g;
+      display.setZoomOut(display.maxScale);
       g.setSoldierClass('recon');
       T.start('arena', { allies: 0, enemies: 1 });
       const p = g.player;
       const enemy = g.bots[0].unit;
-      p.angle = 0;
-      Object.assign(enemy, { x: p.x - 1, y: p.y });
-      g._useClassAbility();
-      const rejectedBehind = !g.classAbilityReady.spot;
-      enemy.x = p.x + 1;
-      g._useClassAbility();
-      const marked = g._minimapHud().enemies.some(e => e.x === enemy.x && e.y === enemy.y);
-      g.time += p.classAbility.duration + 0.1;
-      const expired = g._minimapHud().enemies.length === 0;
-      return { weapon: p.weapon.id, rejectedBehind, marked, expired };
+      const { id, damage, fireRate } = p.weapon;
+      g._hitUnit({ owner: p, damage, weapon: id, x: enemy.x, y: enemy.y, dx: 1, dy: 0 }, enemy);
+      const killed = enemy.dead;
+      p.switchWeapon();
+      const sidearm = p.weapon.id;
+      const width = display.width;
+      const hud = display.hudPerPixel;
+      const start = g.time;
+      g.input.pressed.add('KeyC');
+      T.step(4.9);
+      const expanded = display.width > width && display.hudPerPixel === hud;
+      T.step(0.1);
+      const restored = display.width === width && !g.reconFocus;
+      const slowElapsed = g.time - start;
+      T.step(1);
+      const totalElapsed = g.time - start;
+      g.classAbilityReady.focus = g.time;
+      g.input.pressed.add('KeyC');
+      T.step(0.1);
+      p.damage(1000);
+      T.step(0.1);
+      const restoredOnDeath = display.width === width && !g.reconFocus;
+      return { id, fireRate, killed, sidearm, expanded, restored, restoredOnDeath,
+        slowElapsed: Number(slowElapsed.toFixed(5)), totalElapsed: Number(totalElapsed.toFixed(5)) };
     })()`);
-    assert.deepEqual(recon, { weapon: 'marksman', rejectedBehind: true, marked: true, expired: true });
+    assert.deepEqual(recon, { id: 'marksman', fireRate: 0.8, killed: true, sidearm: 'pistol',
+      expanded: true, restored: true, restoredOnDeath: true, slowElapsed: 2.5, totalElapsed: 3.5 });
   });
 
   it('Medico: cura un alleato ferito in vista, rispetta la ricarica e il limite di vita', async () => {

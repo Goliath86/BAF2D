@@ -244,6 +244,7 @@ export class Game {
       (tx, ty, material, x, y) => this._onTileBreak(tx, ty, material, x, y));
     this.ctf.reset();
     this.classAbilityReady = {};
+    this._clearReconFocus();
     this.squads = {};
     for (const t of this.ctf.teamIds) this.squads[t] = new Squad(t);
     this.playerBrain = null;
@@ -914,6 +915,7 @@ export class Game {
 
   /** Toglie la partita (menu con la scena animata al posto della dimostrativa): niente update né disegno. */
   unload() {
+    this._clearReconFocus();
     this.running = false;
     this.suspended = false;
     this.attract = false;
@@ -985,6 +987,14 @@ export class Game {
       if (input.wasPressed('debugScore')) this.scores.award(this.playerRecord, 'debug');
     }
 
+    if (!this.ended && input.wasPressed('classAbility')) this._useClassAbility();
+    const focus = this.reconFocus;
+    if (focus) {
+      // I secondi dell'abilità seguono il tempo reale di gioco, mentre la simulazione rallenta.
+      const active = Math.min(dt, focus.remaining);
+      focus.remaining = Math.max(0, focus.remaining - dt);
+      dt -= active * (1 - focus.speed);
+    }
     this.time += dt;
     if (!this.ended) {
       this._updatePlayer(dt);
@@ -992,7 +1002,6 @@ export class Game {
       this._updateVehicles(dt);
       // ordine alla squadra (T / pulsante touch)
       if (!this.attract && !this.player.dead && this.input.wasPressed('squadOrder')) this._issueOrder();
-      if (input.wasPressed('classAbility')) this._useClassAbility();
       if (this.player.dead && !this.respawn) this._onPlayerDeath();
       this._updatePickups(dt);
       if (this.training) {
@@ -1039,6 +1048,10 @@ export class Game {
     this.lights.update(dt);
     this.shake.time = Math.max(0, this.shake.time - dt);
 
+    if (focus && (focus.remaining <= 1e-9 || this.player.dead || this.player.vehicle || this.ended)) {
+      this._clearReconFocus();
+      this._snapCamera();
+    }
     this.camera.follow(this.player.x - this.viewOffsetX, this.player.y, this.player.angle, display.width, display.height, this.map, dt);
     this.props.update(dt, this.attract ? null : this.player);
     this.weather.update(dt, { x: this.camera.x, y: this.camera.y, w: display.width, h: display.height });
@@ -1431,16 +1444,11 @@ export class Game {
     if (ability.type === 'supply') {
       this.pickups.dropSupply(p, ability);
       this.hud.notify(this.i18n.t('classes.supplyPlaced'));
-    } else if (ability.type === 'spot') {
-      const target = this._classSpotTarget(p, ability);
-      if (!target) {
-        this.hud.notify(this.i18n.t('classes.noTarget'));
-        return;
-      }
-      const squad = this.squads[p.team];
-      squad.report(target, this.time);
-      squad.contact(target).markedUntil = this.time + ability.duration;
-      this.hud.notify(this.i18n.t('classes.targetSpotted'));
+    } else if (ability.type === 'focus') {
+      this.reconFocus = { remaining: ability.duration, speed: ability.speed };
+      this.display.setFocusZoom(ability.zoom);
+      this._snapCamera();
+      this.hud.notify(this.i18n.t('classes.focusActive'));
     } else if (ability.type === 'heal') {
       const target = this._classHealTarget(p, ability.range);
       if (!target) {
@@ -1467,25 +1475,9 @@ export class Game {
     return target;
   }
 
-  _classSpotTarget(p, ability) {
-    const x = Math.cos(p.angle);
-    const y = Math.sin(p.angle);
-    const { camera, display } = this;
-    let bestAim = Math.cos(ability.aimDeg * Math.PI / 180);
-    let target = null;
-    for (const u of this.units) {
-      if (u.dead || u.team === p.team || u.vehicle) continue;
-      if (u.x < camera.x || u.x >= camera.x + display.width || u.y < camera.y || u.y >= camera.y + display.height) continue;
-      const dx = u.x - p.x;
-      const dy = u.y - p.y;
-      const d = Math.hypot(dx, dy);
-      if (d === 0 || d > ability.range) continue;
-      const aim = (dx * x + dy * y) / d;
-      if (aim <= bestAim || !this._lineOfSight(p.x, p.y, u.x, u.y)) continue;
-      bestAim = aim;
-      target = u;
-    }
-    return target;
+  _clearReconFocus() {
+    this.reconFocus = null;
+    this.display.setFocusZoom(1);
   }
 
   /** Testo dell'ordine attuale: "Squadra: seguitemi" / "iniziativa libera" / "attaccate B" / "difendete B". */
@@ -2646,7 +2638,7 @@ export class Game {
     const enemies = [];
     if (sq) {
       for (const [e, k] of sq.contacts) {
-        if (e.dead || e.destroyed || (this.time - k.time > memory && this.time >= (k.markedUntil ?? 0))) continue;
+        if (e.dead || e.destroyed || this.time - k.time > memory) continue;
         enemies.push({ x: k.x, y: k.y, vehicle: !!e.isVehicle });
       }
     }

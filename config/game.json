@@ -20,7 +20,8 @@
         "name": "classes.recon",
         "description": "classes.reconDesc",
         "weapon": "marksman",
-        "ability": { "type": "spot", "recharge": 10, "duration": 6, "range": 280, "aimDeg": 14 }
+        "sidearm": "pistol",
+        "ability": { "type": "focus", "recharge": 10, "duration": 5, "speed": 0.5, "zoom": 1.5 }
       },
       "medic": {
         "name": "classes.medic",

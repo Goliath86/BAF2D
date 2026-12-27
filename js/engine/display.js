@@ -24,6 +24,7 @@ export class Display {
     // altezza della camera (opzione del giocatore): passi di scala tolti a quella di base (0 = vicina). L'HUD resta
     // grande come alla scala di base (hudPerPixel), mentre la scena mostra più mondo
     this.zoomOut = 0;
+    this.focusZoom = 1;
     this.baseScale = 1;
     this.hudPerPixel = 1;  // pixel CSS per pixel dell'HUD
     this.cssWidth = 0;
@@ -45,7 +46,11 @@ export class Display {
     const physH = Math.round(cssH * dpr);
 
     const base = Math.min(this.maxScale, Math.max(this.minScale, Math.round(physH / this.targetHeight)));
-    const scale = Math.max(this.minScale, base - this.zoomOut);
+    const normalScale = Math.max(this.minScale, base - this.zoomOut);
+    // Durante l'abilità la visuale si amplia anche se la scala normale è già al minimo.
+    const scale = this.focusZoom === 1 ? normalScale
+      : normalScale > this.minScale ? Math.max(this.minScale, Math.floor(normalScale / this.focusZoom))
+        : normalScale / this.focusZoom;
 
     this.dpr = dpr;
     this.scale = scale;
@@ -86,6 +91,12 @@ export class Display {
     const z = Math.max(0, Math.round(n) || 0);
     if (z === this.zoomOut) return;
     this.zoomOut = z;
+    this.resize();
+  }
+
+  setFocusZoom(factor) {
+    if (factor === this.focusZoom) return;
+    this.focusZoom = factor;
     this.resize();
   }
 
