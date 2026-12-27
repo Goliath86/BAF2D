@@ -384,7 +384,12 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   Le classi si applicano al giocatore nelle partite standard.
   - **Assalto** (predefinita) — arma scelta in Soldato e una granata in più.
   - **Genio** — P90 automatica (meno danno al secondo e gittata più corta del fucile d'assalto),
-    pistola e lanciarazzi con un razzo caricato e uno di riserva.
+    pistola e lanciarazzi con un razzo caricato e uno di riserva. `launcherLock` configura l'aggancio
+    al primo mezzo nemico occupato nel cono di mira, visibile in camera e in linea di tiro per 3 s.
+    Il rombo rosso si stringe e i bip `launcher_search` diventano più frequenti. Il tono prolungato
+    `launcher_lock` conferma l'aggancio e il rombo resta fino allo sparo o alla perdita del bersaglio.
+    I razzi guidati seguono il bersaglio finché valido. Quelli agganciati a un elicottero passano sopra
+    gli ostacoli della mappa. Senza aggancio il lancio resta libero.
   - **Supporto** — fucile d'assalto con scorta iniziale e capacità aumentate del 50%.
     `Pickups.dropSupply` piazza una cassa per gli alleati vicini con quattro usi e durata di 20 s.
     Ricarica dell'abilità di 30 s.

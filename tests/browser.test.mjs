@@ -1108,6 +1108,104 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await assertSane('dopo il rientro');
   });
 
+  it('Genio: aggancio di tre secondi con rombo, bip crescenti e razzi contro gli elicotteri', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      g.setSoldierClass('engineer');
+      T.start('arena', { team: 'blue', allies: 0, enemies: 0 });
+      const p = g.player;
+      p.angle = 0;
+      g.camera.x = p.x - 20;
+      g.camera.y = p.y - 30;
+      const vehicle = (dx, dy, team = 'red') => ({
+        x: p.x + dx, y: p.y + dy, hw: 8, hh: 6, team, occupied: true,
+      });
+      const friendly = vehicle(26, 0, 'blue');
+      const behindWall = vehicle(55, -4);
+      const nearest = vehicle(85, 0);
+      const far = vehicle(125, 3);
+      const originalVehicles = g.vehicles;
+      const blocksShotAt = g.map.blocksShotAt;
+      const play = g.audio.play;
+      const beeps = [];
+      let lockedBeeps = 0;
+      const acquire = (frames) => {
+        for (let i = 0; i < frames; i++) g._updateLauncherLock(1 / 60);
+      };
+      const markerWidth = () => {
+        const xs = [];
+        g._drawLauncherLock({ save() {}, restore() {}, fillRect(x) { xs.push(x); } });
+        return Math.max(...xs) - Math.min(...xs);
+      };
+      try {
+        g.vehicles = [far, friendly, behindWall, nearest];
+        g.map.blocksShotAt = (x, y) => x > p.x + 34 && x < p.x + 44 && y < p.y - 1;
+        g.audio.play = (name) => {
+          if (name === 'launcher_search') beeps.push(g.launcherLock.time);
+          if (name === 'launcher_lock') lockedBeeps++;
+        };
+        g._updateLauncherLock(1);
+        const onlyLauncher = !g.launcherLock;
+        p.switchWeapon();
+        p.switchCooldown = 0;
+        p.switchWeapon();
+        acquire(1);
+        const acquiring = g.launcherLock.target === nearest && !g.launcherLock.locked;
+        const wide = markerWidth();
+        acquire(178);
+        const notEarly = !g.launcherLock.locked;
+        const shrinking = markerWidth() < wide;
+        const accelerating = beeps.length > 4 && beeps.at(-1) - beeps.at(-2) < beeps[1] - beeps[0];
+        acquire(1);
+        const locked = g.launcherLock.locked;
+        const tight = markerWidth();
+        acquire(60);
+        const keepsLock = markerWidth() === tight && lockedBeeps === 1;
+        g._spawnRocket(p, p.weapon);
+        const clearsOnShot = !g.launcherLock;
+        const rocket = g.rockets.list[0];
+        const guided = rocket.guidance.target === nearest;
+        nearest.y += 15;
+        g.rockets.update(1 / 60, g, () => {});
+        const follows = rocket.dy > 0;
+        nearest.y = p.y;
+        acquire(180);
+        const cameraX = g.camera.x;
+        g.camera.x += g.display.width;
+        acquire(1);
+        const lostOffscreen = !g.launcherLock;
+        g.camera.x = cameraX;
+        acquire(180);
+        const wallX = p.muzzle.x + 10;
+        const wall = (x) => x >= wallX;
+        g.map.blocksShotAt = wall;
+        acquire(1);
+        const lostBehindWall = !g.launcherLock;
+        g.rockets.update(0.1, g, () => {});
+        const wallStopsGroundRocket = !g.rockets.list.includes(rocket);
+        g.map.blocksShotAt = () => false;
+        nearest.def = { flying: true };
+        g.vehicles = [nearest];
+        acquire(180);
+        g._spawnRocket(p, p.weapon);
+        const airRocket = g.rockets.list.at(-1);
+        g.map.blocksShotAt = wall;
+        g.rockets.update(0.1, g, () => {});
+        const helicopterRocketPassesWall = g.rockets.list.includes(airRocket) && airRocket.x > wallX;
+        return { onlyLauncher, acquiring, notEarly, shrinking, accelerating, locked, keepsLock,
+          clearsOnShot, guided, follows, lostOffscreen, lostBehindWall, wallStopsGroundRocket, helicopterRocketPassesWall };
+      } finally {
+        g.vehicles = originalVehicles;
+        g.map.blocksShotAt = blocksShotAt;
+        g.audio.play = play;
+      }
+    })()`);
+    assert.deepEqual(result, { onlyLauncher: true, acquiring: true, notEarly: true, shrinking: true,
+      accelerating: true, locked: true, keepsLock: true, clearsOnShot: true, guided: true,
+      follows: true, lostOffscreen: true, lostBehindWall: true, wallStopsGroundRocket: true, helicopterRocketPassesWall: true });
+  });
+
   it('Supporto: la cassa rifornisce gli alleati e rispetta la ricarica', async () => {
     await openGame();
     const support = await ev(`(() => {

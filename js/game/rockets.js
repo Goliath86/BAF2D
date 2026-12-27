@@ -36,7 +36,7 @@ export class Rockets {
   }
 
   /** owner = soldato che spara (merito), vehicle = mezzo da cui parte (non lo colpisce). */
-  spawn(def, x, y, angle, range, team, owner, vehicle = null) {
+  spawn(def, x, y, angle, range, team, owner, vehicle = null, guidance = null) {
     this.list.push({
       def,
       sprite: this.assets.sprite(def.sprite || 'rocket'),
@@ -49,7 +49,9 @@ export class Rockets {
       team,
       owner,
       vehicle,
-      fromAir: !!vehicle?.airborne, // sparato dall'elicottero in volo: passa sopra i muri
+      guidance,
+      // I razzi lanciati in volo o agganciati a un elicottero passano sopra i muri.
+      fromAir: !!(vehicle?.airborne || guidance?.target.def?.flying),
       time: 0,
       trailTimer: 0,
     });
@@ -60,6 +62,17 @@ export class Rockets {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const r = this.list[i];
       r.time += dt;
+      const target = r.guidance?.target;
+      if (target && !target.destroyed && target.occupied && target.team !== r.team) {
+        const delta = Math.atan2(target.y - r.y, target.x - r.x) - r.angle;
+        const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+        const maxTurn = r.guidance.turnRate * dt;
+        r.angle += Math.max(-maxTurn, Math.min(maxTurn, turn));
+        r.dx = Math.cos(r.angle);
+        r.dy = Math.sin(r.angle);
+      } else {
+        r.guidance = null;
+      }
       let travel = (r.def.speed ?? 220) * dt;
       let hit = null;
       while (travel > 0 && !hit) {

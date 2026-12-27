@@ -29,33 +29,37 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `engine_tank` | motore e cingoli del carro | in loop | A |
-| `engine_heli` | rotore dell'elicottero | in loop | A |
 | `vehicle_enter` | salita a bordo | portiera/botola | C |
 | `vehicle_exit` | discesa | | C |
+
+Il motore del carro (`engine_tank`) e il rotore dell'elicottero (`engine_heli`) usano i rispettivi MP3 in loop.
 
 ### Soldati
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `player_death` | morte di un soldato | | B |
 | `respawn` | rientro in campo | | C |
+
+L'effetto di morte (`player_death`) usa `assets/sounds/player_death_1.mp3`.
 
 ### Interfaccia e riscontri
 
+La conferma del colpo a segno (`hit_marker`) usa `assets/sounds/hit_marker_1.mp3`.
+La conquista di una bandiera (`flag_captured`) usa `assets/sounds/flag_captured_1.mp3`.
+La perdita di una bandiera (`flag_lost`) usa `assets/sounds/flag_lost_1.mp3`.
+La conferma degli ordini di squadra (`squad_order`) usa `assets/sounds/squad_order_1.mp3`.
+Il Genio usa due suoni generati da Web Audio. Il bip breve (`launcher_search`) accelera durante
+l'acquisizione e il tono prolungato (`launcher_lock`) conferma l'aggancio.
+
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `hit_marker` | colpo andato a segno (solo chi spara) | brevissimo, non invadente | B |
 | `hit_armor` | colpo su un mezzo corazzato | | C |
 | `hit_kill` | uccisione | | B |
 | `score_kill` | punti per un'uccisione | | C |
-| `flag_captured` | bandiera conquistata | jingle corto | B |
-| `flag_lost` | bandiera persa | | B |
 | `flag_neutralized` | bandiera neutralizzata | | C |
 | `pickup_weapon` | arma raccolta | | C |
 | `pickup_ammo` | munizioni prese (anche dalle casse) | | C |
 | `pickup_grenade` | granate raccolte | | C |
-| `squad_order` | ordine alla squadra | radio / fischio | C |
 | `promotion` | promozione di grado | fanfara corta | C |
 | `medal` | medaglia ottenuta | | C |
 

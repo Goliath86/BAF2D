@@ -244,6 +244,7 @@ export class Game {
       (tx, ty, material, x, y) => this._onTileBreak(tx, ty, material, x, y));
     this.ctf.reset();
     this.classAbilityReady = {};
+    this.launcherLock = null;
     this._clearReconFocus();
     this.squads = {};
     for (const t of this.ctf.teamIds) this.squads[t] = new Squad(t);
@@ -463,6 +464,7 @@ export class Game {
       sidearm: role?.sidearm,
       reserveFactor: role?.reserveFactor,
       soldierStyle: this.attract ? null : this.loadout.style,
+      launcherLock: role?.launcherLock ? { ...role.launcherLock, weapon: role.special } : null,
       grenades: (base.grenades ?? 2) + (role?.extraGrenades ?? 0),
     };
     this.player = new Player(cfg, x, y, this.assets, this.weapons, this.grenadeTypes, this.playerTeam);
@@ -1059,6 +1061,7 @@ export class Game {
     this.audio.listener = { x: this.camera.x + display.width / 2, y: this.camera.y + display.height / 2 };
     this._updateEngines();
     this._updateAmbience();
+    this._updateLauncherLock(dt);
     input.endFrame();
   }
 
@@ -1285,6 +1288,58 @@ export class Game {
       if (this.map.blocksShotAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false;
     }
     return true;
+  }
+
+  _launcherTarget() {
+    const p = this.player;
+    const lock = p.cfg.launcherLock;
+    if (!lock || p.dead || p.vehicle || this.ended || p.weapon.id !== lock.weapon) return null;
+    const { x, y } = p.muzzle;
+    if (this.map.blocksShotAt(x, y)) return null;
+    const aimX = Math.cos(p.angle);
+    const aimY = Math.sin(p.angle);
+    const cone = Math.cos(lock.aimDeg * Math.PI / 180);
+    const left = Math.round(this.camera.x);
+    const top = Math.round(this.camera.y);
+    const right = left + this.display.width;
+    const bottom = top + this.display.height;
+    let bestDistance = p.weapon.maxRange;
+    let best = null;
+    for (const v of this.vehicles) {
+      if (v.destroyed || !v.occupied || v.team === p.team) continue;
+      if (v.x + v.hw < left || v.x - v.hw >= right || v.y + v.hh < top || v.y - v.hh >= bottom) continue;
+      const dx = v.x - x;
+      const dy = v.y - y;
+      const distance = Math.hypot(dx, dy);
+      if (!distance || distance > bestDistance || dx * aimX + dy * aimY < distance * cone) continue;
+      if (!this._lineOfSight(x, y, v.x, v.y)) continue;
+      best = v;
+      bestDistance = distance;
+    }
+    return best;
+  }
+
+  _updateLauncherLock(dt) {
+    const p = this.player;
+    const target = p.ammo > 0 && !p.reload ? this._launcherTarget() : null;
+    if (!target) {
+      this.launcherLock = null;
+      return;
+    }
+    if (this.launcherLock?.target !== target) this.launcherLock = { target, time: 0, nextBeep: 0, locked: false };
+    const state = this.launcherLock;
+    if (state.locked) return;
+    state.time += dt;
+    const cfg = p.cfg.launcherLock;
+    if (state.time >= cfg.acquireTime - 1e-9) {
+      state.locked = true;
+      if (cfg.sound) this.audio.play(cfg.sound);
+    } else if (state.time >= state.nextBeep) {
+      const progress = state.time / cfg.acquireTime;
+      const [slow, fast] = cfg.beepIntervals;
+      state.nextBeep = state.time + slow + (fast - slow) * progress;
+      if (cfg.searchSound) this.audio.play(cfg.searchSound);
+    }
   }
 
   // ---------- Morte, rientro e fine partita ----------
@@ -2024,14 +2079,19 @@ export class Game {
     const def = this.rocketTypes.get(w.rocket);
     const owner = shooter.owner ?? shooter;
     const deg = typeof shooter.spreadDeg === 'function' ? shooter.spreadDeg() : w.spreadDeg || 0;
-    const a = shooter.angle + (Math.random() - 0.5) * (deg * Math.PI) / 180;
     const m = shooter.muzzle;
+    const lock = this.launcherLock;
+    const target = shooter === this.player && lock?.locked && this._launcherTarget() === lock.target ? lock.target : null;
+    if (shooter === this.player) this.launcherLock = null;
     if (!shooter.fromVehicle?.airborne && this.map.blocksShotAt(m.x, m.y)) {
       this.explode(def, m.x, m.y, owner, null, 'rocket');
       return;
     }
-    const range = this._shotRange(shooter, w, m, Math.cos(a), Math.sin(a));
-    this.rockets.spawn(def, m.x, m.y, a, range, shooter.team, owner, shooter.fromVehicle ?? null);
+    const a = target ? Math.atan2(target.y - m.y, target.x - m.x)
+      : shooter.angle + (Math.random() - 0.5) * (deg * Math.PI) / 180;
+    const range = target ? w.maxRange : this._shotRange(shooter, w, m, Math.cos(a), Math.sin(a));
+    const guidance = target ? { target, turnRate: shooter.cfg.launcherLock.turnDegPerSecond * Math.PI / 180 } : null;
+    this.rockets.spawn(def, m.x, m.y, a, range, shooter.team, owner, shooter.fromVehicle ?? null, guidance);
   }
 
   /** Soldato a piedi colpito dal proiettile b nella posizione attuale (null se nessuno). */
@@ -2509,6 +2569,7 @@ export class Game {
     this._addLights(view);
     this.lights.draw(ctx, view);
     if (!this.attract) this._drawSquadMarks(ctx);
+    if (this.launcherLock) this._drawLauncherLock(ctx);
     if (this.debug) this._drawBotDebug(ctx);
     this.weather.drawAir(ctx, view); // granelli, polvere, nebbia e pioggia nell'aria
 
@@ -2604,6 +2665,23 @@ export class Game {
     if (!a) return { hidden: true };
     const remaining = (this.classAbilityReady[a.type] ?? 0) - this.time;
     return { hidden: false, icon: a.type, disabled: remaining > 0, progress: 1 - remaining / a.recharge };
+  }
+
+  _drawLauncherLock(ctx) {
+    const { target, time, locked } = this.launcherLock;
+    const cfg = this.player.cfg.launcherLock;
+    const progress = locked ? 1 : Math.min(1, time / cfg.acquireTime);
+    const x = Math.round(target.x);
+    const y = Math.round(target.y);
+    const radius = Math.ceil(Math.hypot(target.hw, target.hh) + 3 + cfg.markerSpread * (1 - progress));
+    ctx.save();
+    ctx.fillStyle = cfg.color;
+    for (let dx = -radius; dx <= radius; dx++) {
+      const dy = radius - Math.abs(dx);
+      ctx.fillRect(x + dx, y - dy, 1, 1);
+      if (dy) ctx.fillRect(x + dx, y + dy, 1, 1);
+    }
+    ctx.restore();
   }
 
   /** Segno sopra la testa dei compagni di squadra (colore squad.color), anche quando sono a bordo di un mezzo. */

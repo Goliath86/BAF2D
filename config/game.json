@@ -8,7 +8,19 @@
     "default": "assault",
     "roles": {
       "assault": { "name": "classes.assault", "description": "classes.assaultDesc", "extraGrenades": 1 },
-      "engineer": { "name": "classes.engineer", "description": "classes.engineerDesc", "weapon": "p90", "sidearm": "pistol", "special": "launcher", "specialReserve": 1 },
+      "engineer": {
+        "name": "classes.engineer",
+        "description": "classes.engineerDesc",
+        "weapon": "p90",
+        "sidearm": "pistol",
+        "special": "launcher",
+        "specialReserve": 1,
+        "launcherLock": {
+          "aimDeg": 10, "acquireTime": 3, "turnDegPerSecond": 160,
+          "searchSound": "launcher_search", "sound": "launcher_lock",
+          "beepIntervals": [0.65, 0.12], "color": "#ff3838", "markerSpread": 22
+        }
+      },
       "support": {
         "name": "classes.support",
         "description": "classes.supportDesc",

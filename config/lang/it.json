@@ -197,7 +197,7 @@
     "assault": "Assalto",
     "assaultDesc": "Arma scelta nel menu Soldato e una granata extra.",
     "engineer": "Genio",
-    "engineerDesc": "P90 automatica, pistola e lanciarazzi anticarro. Usa Cambia arma per passare da un’arma all’altra.",
+    "engineerDesc": "P90, pistola e lanciarazzi anticarro. Tieni il lanciarazzi puntato su un mezzo nemico in vista per 3 secondi. Il bip lungo conferma l’aggancio.",
     "support": "Supporto",
     "supportDesc": "Fucile d’assalto con più munizioni. Abilità di classe: piazza una cassa per gli alleati.",
     "recon": "Ricognitore",

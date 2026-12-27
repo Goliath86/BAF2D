@@ -755,7 +755,7 @@
       "placeholder": { "wave": "noise", "duration": 0.18 }
     },
     "player_death": {
-      "src": null,
+      "src": "assets/sounds/player_death_1.mp3",
       "volume": 0.3,
       "placeholder": { "wave": "sawtooth", "freqStart": 320, "freqEnd": 45, "duration": 0.6 }
     },
@@ -765,8 +765,18 @@
       "pitchJitter": 0.04,
       "placeholder": { "wave": "square", "freqStart": 2400, "freqEnd": 1800, "duration": 0.02 }
     },
-    "hit_marker": {
+    "launcher_search": {
       "src": null,
+      "volume": 0.22,
+      "placeholder": { "wave": "sine", "freqStart": 1040, "duration": 0.055 }
+    },
+    "launcher_lock": {
+      "src": null,
+      "volume": 0.22,
+      "placeholder": { "wave": "triangle", "freqStart": 1560, "duration": 0.45 }
+    },
+    "hit_marker": {
+      "src": "assets/sounds/hit_marker_1.mp3",
       "volume": 0.14,
       "placeholder": { "wave": "triangle", "freqStart": 2600, "freqEnd": 2200, "duration": 0.025 }
     },
@@ -835,7 +845,7 @@
       ]
     },
     "flag_captured": {
-      "src": null,
+      "src": "assets/sounds/flag_captured_1.mp3",
       "volume": 0.18,
       "placeholder": [
         { "wave": "square", "freqStart": 660, "freqEnd": 660, "duration": 0.09 },
@@ -843,7 +853,7 @@
       ]
     },
     "flag_lost": {
-      "src": null,
+      "src": "assets/sounds/flag_lost_1.mp3",
       "volume": 0.18,
       "placeholder": [
         { "wave": "square", "freqStart": 520, "freqEnd": 520, "duration": 0.09 },
@@ -1001,7 +1011,7 @@
       }
     },
     "engine_tank": {
-      "src": null,
+      "src": "assets/sounds/engine_tank_1.mp3",
       "volume": 0.14,
       "loop": {
         "layers": [
@@ -1019,7 +1029,7 @@
       }
     },
     "engine_heli": {
-      "src": null,
+      "src": "assets/sounds/engine_heli_1.mp3",
       "volume": 0.16,
       "loop": {
         "layers": [
@@ -1079,7 +1089,7 @@
       "placeholder": { "wave": "sine", "freqStart": 300, "freqEnd": 900, "duration": 0.18 }
     },
     "squad_order": {
-      "src": null,
+      "src": "assets/sounds/squad_order_1.mp3",
       "volume": 0.2,
       "placeholder": [{ "wave": "square", "freqStart": 660, "freqEnd": 660, "duration": 0.06 }, { "wave": "square", "freqStart": 990, "freqEnd": 990, "duration": 0.09, "volume": 0.8, "at": [0.07] }]
     },

@@ -197,7 +197,7 @@
     "assault": "Assault",
     "assaultDesc": "Weapon selected in the Soldier menu and one extra grenade.",
     "engineer": "Engineer",
-    "engineerDesc": "Automatic P90, pistol and anti-tank launcher. Use Switch weapon to cycle through them.",
+    "engineerDesc": "P90, pistol and anti-tank launcher. Keep the launcher aimed at a visible enemy vehicle for 3 seconds. A long beep confirms lock-on.",
     "support": "Support",
     "supportDesc": "Assault rifle with extra ammo. Class ability: deploy an ammo crate for allies.",
     "recon": "Recon",
