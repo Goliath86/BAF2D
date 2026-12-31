@@ -67,5 +67,13 @@ Only **CC0 / public domain** sounds go here: they are committed to the repositor
 | hit_marker_1.mp3 | To confirm | To confirm | To confirm |
 | flag_captured_1.mp3 | To confirm | To confirm | To confirm |
 | flag_lost_1.mp3 | To confirm | To confirm | To confirm |
+| flag_lost_2.mp3 | To confirm | To confirm | To confirm |
+| hit_armor_1.mp3 | To confirm | To confirm | To confirm |
+| break_wood_1.mp3 | To confirm | To confirm | To confirm |
+| hit_kill_1.mp3 | To confirm | To confirm | To confirm |
+| score_kill_1.mp3 | To confirm | To confirm | To confirm |
 | squad_order_1.mp3 | To confirm | To confirm | To confirm |
+| squad_attack_1.mp3 | To confirm | To confirm | To confirm |
+| squad_defend_1.mp3 | To confirm | To confirm | To confirm |
+| squad_auto_1.mp3 | To confirm | To confirm | To confirm |
 | vehicle_explosion_1.mp3 | TODO | TODO | CC0 |

@@ -781,12 +781,12 @@
       "placeholder": { "wave": "triangle", "freqStart": 2600, "freqEnd": 2200, "duration": 0.025 }
     },
     "hit_armor": {
-      "src": null,
+      "src": "assets/sounds/hit_armor_1.mp3",
       "volume": 0.12,
       "placeholder": { "wave": "square", "freqStart": 1500, "freqEnd": 1100, "duration": 0.03 }
     },
     "hit_kill": {
-      "src": null,
+      "src": "assets/sounds/hit_kill_1.mp3",
       "volume": 0.18,
       "placeholder": [
         { "wave": "triangle", "freqStart": 2200, "freqEnd": 2000, "duration": 0.03 },
@@ -853,7 +853,7 @@
       ]
     },
     "flag_lost": {
-      "src": "assets/sounds/flag_lost_1.mp3",
+      "src": ["assets/sounds/flag_lost_1.mp3", "assets/sounds/flag_lost_2.mp3"],
       "volume": 0.18,
       "placeholder": [
         { "wave": "square", "freqStart": 520, "freqEnd": 520, "duration": 0.09 },
@@ -1076,7 +1076,7 @@
       ]
     },
     "score_kill": {
-      "src": null,
+      "src": "assets/sounds/score_kill_1.mp3",
       "volume": 0.08,
       "placeholder": [
         { "wave": "square", "freqStart": 1200, "freqEnd": 1200, "duration": 0.04 },
@@ -1093,8 +1093,29 @@
       "volume": 0.2,
       "placeholder": [{ "wave": "square", "freqStart": 660, "freqEnd": 660, "duration": 0.06 }, { "wave": "square", "freqStart": 990, "freqEnd": 990, "duration": 0.09, "volume": 0.8, "at": [0.07] }]
     },
+    "squad_attack": {
+      "src": "assets/sounds/squad_attack_1.mp3",
+      "volume": 0.2,
+      "placeholder": [
+        { "wave": "triangle", "freqStart": 550, "duration": 0.06 },
+        { "wave": "triangle", "freqStart": 880, "duration": 0.09, "at": [0.07] }
+      ]
+    },
+    "squad_defend": {
+      "src": "assets/sounds/squad_defend_1.mp3",
+      "volume": 0.2,
+      "placeholder": [
+        { "wave": "triangle", "freqStart": 830, "duration": 0.06 },
+        { "wave": "triangle", "freqStart": 520, "duration": 0.09, "at": [0.07] }
+      ]
+    },
+    "squad_auto": {
+      "src": "assets/sounds/squad_auto_1.mp3",
+      "volume": 0.2,
+      "placeholder": { "wave": "triangle", "freqStart": 660, "freqEnd": 440, "duration": 0.16 }
+    },
     "break_wood": {
-      "src": null,
+      "src": "assets/sounds/break_wood_1.mp3",
       "volume": 0.35,
       "placeholder": [{ "wave": "noise", "duration": 0.22 }, { "wave": "triangle", "freqStart": 280, "freqEnd": 60, "duration": 0.18, "volume": 0.9 }]
     },

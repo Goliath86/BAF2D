@@ -276,6 +276,9 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   -> auto) -> `Squad.plan` fa un gruppo fisso (`playerSquad`, `follow` = giocatore o `flag`), `squad.replan()`;
   `BotBrain._followTick` = formazione dietro al giocatore (`bots.ai.squadFollow`), chi segue non sale sui mezzi.
   Segni verdi sopra i compagni (`_drawSquadMarks`).
+  `Game._orderKind` distingue `attack`, `defend`, `follow` e `auto` per il testo e il suono. La conferma
+  usa `squad.orderSounds.<ordine>` con ripiego su `squad.orderSound`. Una bandiera alleata già assicurata
+  dà l'ordine di difesa. Vedi `docs/suoni.md` per i nomi dei file.
 - HUD del fronte: minimappa (`hud.minimap`, sotto l'arma: carta tattica `Hud._miniTexture` = colore medio per
   tile (dai pixel del tileset, `tileset._avgColor`; mai leggere i pixel del canvas della mappa) scurito, muri chiari in rilievo, acqua; rifatta quando cambia `map.version` (setTile/reset); bandierine,
   mezzi per tipo `vehicles.json -> minimapIcon`, compagni, squadra, nemici della lavagna di squadra entro

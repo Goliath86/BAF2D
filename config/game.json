@@ -521,7 +521,13 @@
     "color": "#7cf07c",
     "spawnDistance": [10, 20],
     "orderPick": 24,
-    "orderSound": "squad_order"
+    "orderSound": "squad_order",
+    "orderSounds": {
+      "attack": "squad_attack",
+      "defend": "squad_defend",
+      "follow": "squad_order",
+      "auto": "squad_auto"
+    }
   },
 
   "destruction": {

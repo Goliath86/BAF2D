@@ -1301,6 +1301,33 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await ev("BAF2D_MENU.settings.set('soldierClass', BAF2D.config.classes.default)");
   });
 
+  it('ordini di squadra: ogni ordine seleziona il proprio suono', async () => {
+    await openGame();
+    await T(`start('crossroads', { allies: 1, enemies: 0, team: 'blue' })`);
+    const sounds = await ev(`(() => {
+      const g = BAF2D;
+      g.input._setMode('touch');
+      const flag = g.ctf.flags[0];
+      Object.assign(g.player, { x: flag.x, y: flag.y });
+      flag.owner = null;
+      const played = [];
+      const play = g.audio.play;
+      g.audio.play = (sound) => played.push(sound);
+      try {
+        g._issueOrder();
+        g._issueOrder();
+        g._issueOrder();
+        flag.owner = g.playerTeam;
+        flag.progress = 1;
+        g._issueOrder();
+        return played;
+      } finally {
+        g.audio.play = play;
+      }
+    })()`);
+    assert.deepEqual(sounds, ['squad_attack', 'squad_order', 'squad_auto', 'squad_defend']);
+  });
+
   it('squadra del giocatore: parte con iniziativa libera (va sulle bandiere da sola), gli ordini cambiano a giro', async () => {
     await openGame();
     await T(`start('crossroads', { allies: 3, enemies: 3, team: 'blue' })`);

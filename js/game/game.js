@@ -1482,8 +1482,10 @@ export class Game {
       else this.squadOrder = { type: 'auto' };
     }
     this.squads[this.playerTeam]?.replan();
-    this.hud.notify(this._orderText(), this.squadCfg.color);
-    if (this.squadCfg.orderSound) this.audio.play(this.squadCfg.orderSound);
+    const kind = this._orderKind();
+    this.hud.notify(this._orderText(kind), this.squadCfg.color);
+    const sound = this.squadCfg.orderSounds?.[kind] ?? this.squadCfg.orderSound;
+    if (sound) this.audio.play(sound);
   }
 
   _useClassAbility() {
@@ -1535,13 +1537,15 @@ export class Game {
     this.display.setFocusZoom(1);
   }
 
-  /** Testo dell'ordine attuale: "Squadra: seguitemi" / "iniziativa libera" / "attaccate B" / "difendete B". */
-  _orderText() {
+  _orderKind() {
     const o = this.squadOrder;
-    if (o.type === 'auto') return this.i18n.t('squad.auto');
-    if (o.type !== 'flag') return this.i18n.t('squad.follow');
-    const key = o.flag.owner === this.playerTeam && o.flag.progress >= 1 ? 'squad.defend' : 'squad.attack';
-    return this.i18n.t(key, { flag: o.flag.id });
+    if (o.type !== 'flag') return o.type;
+    return o.flag.owner === this.playerTeam && o.flag.progress >= 1 ? 'defend' : 'attack';
+  }
+
+  /** Testo dell'ordine attuale: "Squadra: seguitemi" / "iniziativa libera" / "attaccate B" / "difendete B". */
+  _orderText(kind = this._orderKind()) {
+    return this.i18n.t(`squad.${kind}`, { flag: this.squadOrder.flag?.id });
   }
 
   // ---------- Elenco delle uccisioni ----------

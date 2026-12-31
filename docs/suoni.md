@@ -18,9 +18,10 @@ Priorità: **A** = si sente di continuo, **B** = frequente, **C** = raro o di co
 
 ### Distruzione della mappa
 
+Il legno che si spezza (`break_wood`) usa `assets/sounds/break_wood_1.mp3`.
+
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `break_wood` | legno che si rompe (staccionate, assi) | | B |
 | `break_masonry` | muro che crolla (anche pietra e macerie) | | B |
 | `break_foliage` | siepe/cespuglio distrutto (anche paglia) | fruscio di rami | C |
 | `break_sandbag` | sacchi di sabbia sventrati | | C |
@@ -45,17 +46,27 @@ L'effetto di morte (`player_death`) usa `assets/sounds/player_death_1.mp3`.
 ### Interfaccia e riscontri
 
 La conferma del colpo a segno (`hit_marker`) usa `assets/sounds/hit_marker_1.mp3`.
+Il riscontro dei colpi sulla corazza (`hit_armor`) usa `assets/sounds/hit_armor_1.mp3`.
+La conferma dell'uccisione (`hit_kill`) usa `assets/sounds/hit_kill_1.mp3`.
+L'assegnazione dei punti per un'uccisione (`score_kill`) usa `assets/sounds/score_kill_1.mp3`.
 La conquista di una bandiera (`flag_captured`) usa `assets/sounds/flag_captured_1.mp3`.
-La perdita di una bandiera (`flag_lost`) usa `assets/sounds/flag_lost_1.mp3`.
-La conferma degli ordini di squadra (`squad_order`) usa `assets/sounds/squad_order_1.mp3`.
+La perdita di una bandiera (`flag_lost`) ha due varianti, `flag_lost_1.mp3` e `flag_lost_2.mp3`.
+Gli ordini di squadra hanno conferme distinte. `config/game.json -> squad.orderSounds` associa
+ogni ordine a una voce di `config/assets.json -> sounds`. Per usare un MP3, aggiungi il file
+in `assets/sounds/`, impostane il percorso in `src` nella voce indicata e registra i crediti.
+
+| Ordine | Voce audio | File |
+|---|---|---|
+| Attaccate | `squad_attack` | `squad_attack_1.mp3` |
+| Difendete | `squad_defend` | `squad_defend_1.mp3` |
+| Seguitemi | `squad_order` | `squad_order_1.mp3` |
+| Iniziativa libera | `squad_auto` | `squad_auto_1.mp3` |
+
 Il Genio usa due suoni generati da Web Audio. Il bip breve (`launcher_search`) accelera durante
 l'acquisizione e il tono prolungato (`launcher_lock`) conferma l'aggancio.
 
 | Suono | Cosa è | Note | Pr. |
 |-------|--------|------|-----|
-| `hit_armor` | colpo su un mezzo corazzato | | C |
-| `hit_kill` | uccisione | | B |
-| `score_kill` | punti per un'uccisione | | C |
 | `flag_neutralized` | bandiera neutralizzata | | C |
 | `pickup_weapon` | arma raccolta | | C |
 | `pickup_ammo` | munizioni prese (anche dalle casse) | | C |
