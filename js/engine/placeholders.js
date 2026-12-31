@@ -2115,6 +2115,45 @@ const TILE_STYLES = {
     }
   },
 
+  bunker_concrete(g, s, p, seed) {
+    rect(g, 0, 0, s, s, p.color);
+    const r = rng(seed * 61 + 17);
+    for (let i = 0; i < 16; i++) {
+      rect(g, Math.floor(r() * s), Math.floor(r() * s), i % 4 ? 1 : 2, 1, i % 3 ? p.light : p.dark);
+    }
+    // Grana e venature da colata senza il contorno a mattoncino di ogni tile.
+    for (const y of [4, 10]) rect(g, 0, y, s, 1, p.dark);
+    rect(g, 0, 3, s, 1, p.light);
+    rect(g, 0, 9, s, 1, p.light);
+    if (r() < 0.45) {
+      const x = 4 + Math.floor(r() * 7);
+      line(g, x, 7, x - 1, 10, p.crack);
+      line(g, x - 1, 10, x + 1, 13, p.crack);
+    }
+  },
+
+  field_sandbags(g, s, p, seed) {
+    rect(g, 0, 0, s, s, p.floor);
+    const r = rng(seed * 71 + 9);
+    g.save();
+    if (p.vertical) {
+      g.translate(s, 0);
+      g.rotate(Math.PI / 2);
+    }
+    // La fila posteriore resta parzialmente visibile sotto quella in primo piano.
+    for (const [y, offset] of [[4, 3], [8, 0], [12, 4]]) {
+      for (let x = offset; x < s + 3; x += 8) {
+        const cy = y + Math.floor(r() * 2);
+        const width = 4 + Math.floor(r() * 2);
+        ellipse(g, x + 0.5, cy + 1, width + 0.5, 3.2, p.dark);
+        ellipse(g, x, cy, width, 2.8, p.colors[Math.floor(r() * p.colors.length)]);
+        rect(g, x - 2, cy - 2, 3, 1, p.light);
+        rect(g, x, cy, 1, 2, p.seam);
+      }
+    }
+    g.restore();
+  },
+
   /** Sacchi di sabbia visti dall'alto: file sfalsate di sacchi arrotondati con cuciture e ombra tra le file. */
   sandbags(g, s, p, seed) {
     rect(g, 0, 0, s, s, p.gap);

@@ -50,9 +50,28 @@ function room(x, y, w, h, wall, floor, axis) {
   }
 }
 
+function bunker(x, y, w, h, axis) {
+  const bevel = 2;
+  const footprint = (a, b) => a >= 0 && b >= 0 && a < w && b < h
+    && Math.min(a, w - 1 - a) + Math.min(b, h - 1 - b) >= bevel;
+  for (let b = 0; b < h; b++) {
+    for (let a = 0; a < w; a++) {
+      if (!footprint(a, b)) continue;
+      const perimeter = !footprint(a - 1, b) || !footprint(a + 1, b)
+        || !footprint(a, b - 1) || !footprint(a, b + 1);
+      const door = axis === 'east-west'
+        ? (a === 0 || a === w - 1) && Math.abs(b - Math.floor(h / 2)) <= 1
+        : (b === 0 || b === h - 1) && Math.abs(a - Math.floor(w / 2)) <= 1;
+      put(x + a, y + b, perimeter && !door ? 'b' : '+');
+    }
+  }
+}
+
 function nest(x, y, side) {
-  fill(x - 2, y - 2, x + 2, y + 2, '+');
-  fill(x + 2 * side, y - 2, x + 2 * side, y + 2, 's');
+  ellipse(x, y, 2.8, 2.5, '+');
+  fill(x + 2 * side, y - 1, x + 2 * side, y + 1, 'v');
+  put(x, y - 2, 's');
+  put(x, y + 2, 's');
   put(x + side, y - 2, 's');
   put(x + side, y + 2, 's');
   put(x, y, side > 0 ? 'n' : 'N');
@@ -127,8 +146,8 @@ for (const [x, y] of [[22, 21], [24, 17], [30, 17], [34, 22], [28, 27], [35, 27]
 
 // Fortino al ponte centrale. Lo spiazzo conteso ha accessi da ponte, strada alta e sentiero meridionale.
 fill(91, 48, 104, 66, '+');
-room(96, 48, 10, 7, 'b', '+', 'east-west');
-room(97, 60, 9, 8, 'b', '+', 'north-south');
+bunker(96, 48, 10, 7, 'east-west');
+bunker(97, 60, 9, 8, 'north-south');
 fill(91, 49, 91, 53, 'b');
 fill(94, 63, 94, 68, 'b');
 nest(94, 55, -1);
@@ -139,8 +158,8 @@ put(102, 52, 'a');
 
 // Deposito orientale. Piazzali di manovra, tettoie, ricoveri e casse.
 fill(111, 77, 140, 96, '+');
-room(112, 78, 8, 7, 'b', '+', 'east-west');
-room(128, 79, 10, 6, 'b', '+', 'north-south');
+bunker(112, 78, 8, 7, 'east-west');
+bunker(128, 79, 10, 6, 'north-south');
 room(124, 90, 11, 6, 'w', 'f', 'east-west');
 fill(111, 87, 111, 95, 's');
 fill(135, 96, 140, 96, 's');
@@ -153,8 +172,8 @@ put(137, 86, 'g');
 
 // Presidio rosso a nord-est e posto radio sulla strada alta.
 fill(143, 13, 161, 29, '+');
-room(144, 14, 7, 6, 'b', '+', 'east-west');
-room(156, 23, 6, 6, 'b', '+', 'north-south');
+bunker(144, 14, 7, 6, 'east-west');
+bunker(156, 23, 6, 6, 'north-south');
 fill(152, 13, 161, 13, 's');
 fill(161, 13, 161, 20, 's');
 fill(143, 26, 148, 26, 's');
@@ -167,7 +186,7 @@ put(151, 26, 'K');
 put(154, 21, '2');
 put(139, 34, 'E');
 fill(116, 28, 128, 38, '+');
-room(117, 29, 7, 6, 'b', '+', 'east-west');
+bunker(117, 29, 7, 6, 'east-west');
 put(126, 30, 'i');
 put(123, 36, 'F');
 put(120, 33, 'L');
@@ -217,6 +236,7 @@ const legend = {
   'm': ['lowwall', 'lowwall2'],
   'b': 'bunker_wall',
   's': 'desert_sandbags',
+  'v': 'desert_sandbags_vertical',
   'c': 'crate',
   'p': { tile: 'palm_base', prop: 'palm' },
   'o': { tile: sandTiles, prop: 'bush_dry' },
