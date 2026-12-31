@@ -88,6 +88,10 @@ Le impostazioni (lingua, volume, tasti, ultima partita) stanno in `localStorage`
 in alto a destra l'arma in uso (nome tradotto, icona), i colpi (`12/30` e tacche), la barra di ricarica e gli avvisi
 "RICARICA" / "SCARICO". In alto al centro i ticket (propria squadra a sinistra) e lo stato delle bandiere.
 
+**Wadi al-Sahl** è una valle desertica asimmetrica di 173 × 117 tile. Tre ponti collegano il campo
+blu a sud-ovest al presidio rosso a nord-est. Le sette bandiere comprendono il fortino centrale,
+il quartiere vecchio, il deposito, il posto radio e la stazione di pompaggio.
+
 ## Editor di mappe
 
 `editor.html` (anche dal menu principale, voce *Editor di mappe*, solo desktop: serve il mouse).

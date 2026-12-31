@@ -447,6 +447,106 @@ const DEAD_POSES = [
 // Convenzione: gli sprite orientabili guardano verso DESTRA (angolo 0).
 
 const SPRITE_SHAPES = {
+  wadi_tent(g, w, h, p) {
+    rect(g, 6, 8, 29, 19, 'rgba(42,32,18,0.28)');
+    rect(g, 3, 5, w - 6, h - 10, p.trim);
+    rect(g, 4, 6, w - 8, 9, p.light);
+    rect(g, 4, 15, w - 8, 9, p.canvas);
+    rect(g, 4, 14, w - 8, 1, p.dark);
+    for (const x of [9, 20, 30]) {
+      rect(g, x, 6, 1, 8, p.canvas);
+      rect(g, x, 15, 1, 9, p.dark);
+    }
+    rect(g, 15, 21, 10, 4, p.dark);
+    rect(g, 17, 22, 6, 3, p.trim);
+    for (const x of [3, w - 4]) {
+      line(g, x, 6, x < w / 2 ? x - 2 : x + 2, 1, p.dark);
+      line(g, x, 23, x < w / 2 ? x - 2 : x + 2, 28, p.dark);
+    }
+  },
+
+  wadi_nest(g, w, h, p) {
+    g.save();
+    if (p.west) {
+      g.translate(w, 0);
+      g.scale(-1, 1);
+    }
+    ellipse(g, w / 2, h / 2, 9, 7, p.base);
+    rect(g, 5, 14, 5, 4, p.box);
+    rect(g, 5, 14, 5, 1, p.light);
+    line(g, 11, 12, 9, 18, p.metal, 2);
+    line(g, 12, 12, 16, 17, p.metal, 2);
+    rect(g, 8, 9, 9, 4, p.metal);
+    rect(g, 9, 9, 7, 1, p.light);
+    rect(g, 16, 10, 7, 2, p.metal);
+    rect(g, 20, 9, 2, 1, p.light);
+    g.restore();
+  },
+
+  wadi_antenna(g, w, h, p) {
+    const x = Math.floor(w / 2);
+    rect(g, x - 8, h - 14, 16, 10, p.base);
+    rect(g, x - 8, h - 14, 16, 1, p.light);
+    line(g, x, 4, x - 5, h - 9, p.metal, 2);
+    line(g, x, 4, x + 5, h - 9, p.metal, 2);
+    for (const [y, span] of [[15, 2], [23, 3], [31, 4]]) {
+      line(g, x - span, y, x + span, y + 6, p.light);
+      line(g, x + span, y, x - span, y + 6, p.metal);
+    }
+    line(g, 4, 10, w - 5, 10, p.metal);
+    line(g, 8, 6, 8, 14, p.light);
+    line(g, w - 9, 6, w - 9, 14, p.light);
+    rect(g, x - 1, 2, 3, 3, p.beacon);
+  },
+
+  wadi_dome(g, w, h, p) {
+    const x = w / 2;
+    const y = h / 2;
+    rect(g, 6, 7, w - 10, h - 10, 'rgba(64,46,25,0.28)');
+    rect(g, 4, 4, w - 9, h - 9, p.trim);
+    rect(g, 5, 5, w - 11, h - 12, p.wall);
+    disc(g, x, y, 17, p.trim);
+    disc(g, x, y - 1, 15, p.dark);
+    disc(g, x - 1, y - 2, 13, p.blue);
+    ellipse(g, x - 4, y - 5, 8, 7, p.light);
+    ellipse(g, x - 2, y - 3, 4, 12, p.blue);
+    for (const dx of [-11, -7, 7, 11]) rect(g, x + dx, y + 10, 1, 2, p.light);
+    disc(g, x, y - 3, 2, p.finial);
+  },
+
+  wadi_wreck(g, w, h, p) {
+    const x = w / 2;
+    const y = h / 2;
+    ellipse(g, x, y, 19, 12, 'rgba(58,36,23,0.27)');
+    for (const cy of [y - 9, y + 5]) {
+      rect(g, x - 13, cy, 27, 4, p.black);
+      for (let dx = -11; dx < 13; dx += 4) rect(g, x + dx, cy, 2, 4, p.track);
+    }
+    rect(g, x - 12, y - 5, 23, 10, p.rust);
+    rect(g, x - 11, y - 5, 20, 1, p.edge);
+    rect(g, x - 9, y + 2, 15, 2, p.black);
+    disc(g, x + 1, y - 1, 5, p.black);
+    rect(g, x + 3, y - 2, 13, 2, p.track);
+    rect(g, x + 17, y - 3, 3, 2, p.black);
+    rect(g, x - 11, y + 7, 5, 2, p.rust);
+  },
+
+  wadi_helipad(g, w, h, p) {
+    const x = w / 2;
+    const y = h / 2;
+    rect(g, 2, 2, w - 4, h - 4, p.edge);
+    rect(g, 4, 4, w - 8, h - 8, p.base);
+    for (let i = 8; i < w - 8; i += 9) {
+      rect(g, i, 8, 5, 1, p.paint);
+      rect(g, i, h - 9, 5, 1, p.paint);
+      rect(g, 8, i, 1, 5, p.paint);
+      rect(g, w - 9, i, 1, 5, p.paint);
+    }
+    rect(g, x - 8, y - 11, 3, 22, p.paint);
+    rect(g, x + 5, y - 11, 3, 22, p.paint);
+    rect(g, x - 5, y - 1, 10, 3, p.paint);
+  },
+
   /**
    * Soldato moderno, parte superiore (ruota verso la mira): zaino, spalle in mimetica,
    * giubbotto tattico, arma impugnata (placeholder.weapon: rifle|shotgun|pistol), guanti, elmetto.

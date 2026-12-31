@@ -98,6 +98,11 @@
       "description": "A wooded valley cut in two by a winding river: two bridges for vehicles, two footbridges, a village on each bank and the ruined mill on the island in the middle.",
       "story": "The Millstream is the last natural barrier before the plains, and its bridges are the only way across for tanks. The engineers were told to blow them up; the order never arrived. Now both armies are racing to the river, and the old mill on the island watches every crossing."
     },
+    "wadi": {
+      "name": "Wadi al-Sahl",
+      "description": "An asymmetric desert valley with three bridges, a turquoise-domed old quarter, bunkers and machine-gun nests. Seven flags and vehicles for both teams.",
+      "story": "The garrison to the northeast has fortified the central bridge. Convoys from the southwest camp can take the old quarter's narrow streets or reach the depot by way of the pumping station. Wind throws sand off the riverbed, and the bridges stand out from a distance. Holding them means securing both banks."
+    },
     "wetlands": {
       "name": "Reedwater Delta",
       "description": "A huge, flat river delta: reed marshes, embankment roads and plank bridges between the coastal port and the stilt village. Seven flags, vehicles and helicopters on both sides.",

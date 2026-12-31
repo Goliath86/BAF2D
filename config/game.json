@@ -54,12 +54,20 @@
     { "id": "desert", "file": "config/levels/level03.json" },
     { "id": "countryside", "file": "config/levels/level04.json" },
     { "id": "valley", "file": "config/levels/level05.json" },
-    { "id": "wetlands", "file": "config/levels/level06.json" }
+    { "id": "wetlands", "file": "config/levels/level06.json" },
+    { "id": "wadi", "file": "config/levels/level07.json" }
   ],
 
   "props": {
     "shadow": { "alpha": 0.26, "offset": [3, 2] },
     "types": {
+      "wadi_field_tent": { "sprite": "wadi_field_tent", "layer": "overhead", "rotate": false, "fadeUnder": 0.3, "fadeRadius": 24 },
+      "wadi_gun_nest": { "sprite": "wadi_gun_nest", "layer": "ground", "rotate": false },
+      "wadi_gun_nest_west": { "sprite": "wadi_gun_nest_west", "layer": "ground", "rotate": false },
+      "wadi_antenna": { "sprite": "wadi_antenna", "layer": "overhead", "rotate": false, "fadeUnder": 0.45, "fadeRadius": 20 },
+      "wadi_dome": { "sprite": "wadi_dome", "layer": "overhead", "rotate": false, "fadeUnder": 0.45, "fadeRadius": 30 },
+      "wadi_wreck": { "sprite": "wadi_wreck", "layer": "ground" },
+      "wadi_helipad": { "sprite": "wadi_helipad", "layer": "ground", "rotate": false },
       "palm": { "sprite": "palm", "variants": 6, "layer": "overhead", "shadow": true, "shadowOffset": [8, 6], "sway": 1.2, "lean": 1, "swaySpeed": 1.4, "fadeUnder": 0.4, "fadeRadius": 20, "fadeSpeed": 8 },
       "bush": { "sprite": "bush", "variants": 3, "layer": "ground", "shadow": true, "shadowOffset": [2, 2], "sway": 0.7, "swaySpeed": 2.6, "jitter": 3 },
       "bush_dry": { "sprite": "bush_dry", "variants": 3, "layer": "ground", "shadow": true, "shadowOffset": [2, 2], "sway": 0.8, "swaySpeed": 3, "jitter": 4 },

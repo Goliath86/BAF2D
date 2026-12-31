@@ -161,6 +161,10 @@ tools/gen_wetlands.mjs genera config/levels/level06.json (Reedwater Delta 307x20
                       NON simmetrica: `asymmetric: true` nel livello salta il test di simmetria; delta con lago e isola
                       della moschea C, 3 rami, stagni a chiazze tolti in automatico se chiudono vicoli ciechi, porto blu
                       a SO, palafitte rosse a NE, 7 bandiere bilanciate a coppie). Mappa originale
+tools/gen_wadi.mjs    genera config/levels/level07.json (Wadi al-Sahl 173x117: valle desertica asimmetrica
+                      con tre ponti, sette bandiere, fortino sul ponte centrale, quartiere con cupola,
+                      deposito, stazione radio, stazione di pompaggio e relitti. I nidi di mitragliatrice
+                      sono scenografici e i sacchi di sabbia offrono copertura)
 tools/gen_training.mjs genera config/levels/training.json (campo d'addestramento 72x44, non simmetrico, fuori
                       da game.json -> levels; legend con { waypoint } e { target })
 tools/gen_countryside.mjs genera config/levels/level04.json (Countryside 97x65: trincee con parapetti di sacchi,

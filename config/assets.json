@@ -475,6 +475,33 @@
       "origin": [3, 3],
       "placeholder": { "shape": "hole", "frames": 3, "rim": "#5e5040", "center": "#2a241c", "cracks": "#7a6a56" }
     },
+    "wadi_field_tent": {
+      "src": null, "frameWidth": 40, "frameHeight": 30, "origin": [20, 15],
+      "placeholder": { "shape": "wadi_tent", "canvas": "#7d8156", "light": "#abac78", "dark": "#4b5039", "trim": "#33392b" }
+    },
+    "wadi_gun_nest": {
+      "src": null, "frameWidth": 24, "frameHeight": 24, "origin": [12, 12],
+      "placeholder": { "shape": "wadi_nest", "base": "#5d583d", "metal": "#303338", "light": "#777b78", "box": "#736648" }
+    },
+    "wadi_gun_nest_west": {
+      "extends": "wadi_gun_nest", "src": null, "placeholder": { "west": true }
+    },
+    "wadi_antenna": {
+      "src": null, "frameWidth": 36, "frameHeight": 48, "origin": [18, 38],
+      "placeholder": { "shape": "wadi_antenna", "metal": "#494845", "light": "#bfb7a4", "beacon": "#d04b38", "base": "#857b68" }
+    },
+    "wadi_dome": {
+      "src": null, "frameWidth": 48, "frameHeight": 48, "origin": [24, 24],
+      "placeholder": { "shape": "wadi_dome", "wall": "#dcc8a4", "trim": "#9e8564", "blue": "#387678", "light": "#79a8a0", "dark": "#244a50", "finial": "#d4ab58" }
+    },
+    "wadi_wreck": {
+      "src": null, "frameWidth": 40, "frameHeight": 28, "origin": [20, 14],
+      "placeholder": { "shape": "wadi_wreck", "black": "#39352f", "rust": "#795442", "edge": "#ad7652", "track": "#49423a" }
+    },
+    "wadi_helipad": {
+      "src": null, "frameWidth": 70, "frameHeight": 70, "origin": [35, 35],
+      "placeholder": { "shape": "wadi_helipad", "base": "#757064", "edge": "#4a483e", "paint": "#e9cf87" }
+    },
     "palm": {
       "src": null,
       "frameWidth": 48,
@@ -656,7 +683,13 @@
         { "id": 25, "name": "terracotta2", "solid": false, "impact": "ground", "placeholder": { "style": "tiles", "color": "#b47c58", "alt": "#a8704e", "light": "#c8906c", "dark": "#86563a", "sand": "#d6b880" } },
         { "id": 20, "name": "water", "terrain": "water", "solid": true, "shootThrough": true, "impact": "water", "placeholder": { "style": "water", "color": "#3a7aa0", "light": "#8ac4dc", "dark": "#2e6488" } },
         { "id": 21, "name": "crate", "height": 4, "solid": true, "material": "wood", "impact": "wood", "placeholder": { "style": "crate", "color": "#8a5a2b", "light": "#b07a40", "dark": "#4f3216" } },
-        { "id": 22, "name": "palm_base", "terrain": "sand", "solid": true, "shootThrough": true, "impact": "sand", "placeholder": { "style": "sand", "color": "#d6b376", "detail": "#c6a062", "light": "#e6c98f", "ripple": "#bf9a5c", "ripples": 1 } }
+        { "id": 22, "name": "palm_base", "terrain": "sand", "solid": true, "shootThrough": true, "impact": "sand", "placeholder": { "style": "sand", "color": "#d6b376", "detail": "#c6a062", "light": "#e6c98f", "ripple": "#bf9a5c", "ripples": 1 } },
+        { "id": 26, "name": "bunker_wall", "height": 7, "solid": true, "material": "stone", "impact": "stone", "placeholder": { "style": "adobe", "color": "#77746b", "light": "#aaa698", "dark": "#57564f", "crack": "#40413b" } },
+        { "id": 27, "name": "concrete", "solid": false, "impact": "ground", "placeholder": { "style": "tiles", "color": "#a49b88", "alt": "#9a907f", "light": "#b9ad99", "dark": "#817969", "sand": "#b3a285" } },
+        { "id": 28, "name": "desert_sandbags", "height": 3, "solid": true, "material": "sandbag", "destroysTo": "sand", "impact": "sandbag", "placeholder": { "style": "sandbags", "gap": "#58452f", "colors": ["#bda577", "#ac9161", "#c5ae80"], "light": "#e0c58d", "dark": "#816746", "seam": "#ac9060" } },
+        { "id": 29, "name": "wadi_silt", "terrain": "rubble", "solid": false, "impact": "sand", "placeholder": { "style": "sand", "color": "#aa855e", "detail": "#98734d", "light": "#ba946c", "ripple": "#936e4b", "ripples": 3 } },
+        { "id": 30, "name": "wadi_bridge", "solid": false, "impact": "wood", "placeholder": { "style": "planks", "color": "#8f7353", "alt": "#826549", "light": "#ad8a63", "dark": "#594733", "grain": "#75583e" } },
+        { "id": 31, "name": "wadi_crater", "terrain": "rubble", "solid": false, "impact": "sand", "placeholder": { "style": "rubble", "base": "#8e6949", "baseDetail": "#775338", "colors": ["#75533c", "#9d734e", "#a97c4f"], "shadow": "#634331", "light": "#b88e60", "density": 0.4 } }
       ]
     },
     "countryside": {

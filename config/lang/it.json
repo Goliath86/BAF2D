@@ -98,6 +98,11 @@
       "description": "Una valle boscosa tagliata in due da un fiume a serpentina: due ponti per i mezzi, due passerelle, un villaggio su ogni sponda e il mulino in rovina sull'isola al centro.",
       "story": "Il fiume del Mulino è l'ultima barriera naturale prima della pianura, e i suoi ponti sono l'unico passaggio per i carri. Il genio aveva l'ordine di farli saltare; l'ordine non è mai arrivato. Ora i due eserciti corrono verso il fiume, e il vecchio mulino sull'isola sorveglia ogni attraversamento."
     },
+    "wadi": {
+      "name": "Wadi al-Sahl",
+      "description": "Valle desertica asimmetrica con tre ponti, un quartiere dalla cupola turchese, bunker e nidi di mitragliatrice. Sette bandiere e mezzi per entrambe le squadre.",
+      "story": "Il presidio a nord-est ha fortificato il ponte centrale. Dal campo a sud-ovest, i convogli possono risalire i vicoli del quartiere vecchio o puntare al deposito passando per la stazione di pompaggio. Il vento alza sabbia dai greti e i ponti si vedono da lontano. Per tenerli serve presidiare entrambe le sponde."
+    },
     "wetlands": {
       "name": "Delta dei Canneti",
       "description": "Un enorme delta piatto: paludi di canne, strade sugli argini e ponti di assi tra il porto sulla costa e il villaggio su palafitte. Sette bandiere, mezzi ed elicotteri per entrambe le parti.",
