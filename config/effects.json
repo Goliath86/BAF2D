@@ -955,6 +955,17 @@
       ]
     },
 
+    "swim_entry": {
+      "sound": "swim_entry",
+      "ring": { "radius": 9, "time": 0.62, "width": 1, "density": 1, "colors": ["#a8d8ec", "#cfeaf6"] },
+      "emitters": [
+        { "count": [7, 11], "colors": ["#bce3f2", "#effaff"], "speed": [10, 34], "life": [0.2, 0.37], "size": [1, 1], "drag": 5, "rise": [16, 32] }
+      ]
+    },
+    "swim_stroke": {
+      "sound": "swim_stroke",
+      "ring": { "radius": 5, "time": 0.38, "width": 1, "density": 1, "colors": ["#9ec9da", "#d0e9f2"] }
+    },
     "water": {
       "sound": "hit_ground",
       "ring": { "radius": 6, "time": 0.6, "width": 1, "density": 1, "colors": ["#a8d8ec", "#cfeaf6"], "front": ["#e8f6fc"] },

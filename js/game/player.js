@@ -44,6 +44,10 @@ export class Player {
     // a bordo di un mezzo: posizione = quella del mezzo (Game._syncDriver), niente disegno né colpi ricevuti
     this.vehicle = null;
     this.vault = null;
+    this.swimming = false;
+    this.swimPhase = 0;
+    this.swimStrokeIn = 0;
+    this.swimAngle = 0;
     this.vehicleBrain = null; // IA di guida (bot)
     this.cooldown = 0;
     this.triggerHeld = false; // per le armi semiautomatiche (un colpo per pressione)
@@ -425,15 +429,18 @@ export class Player {
       move.y *= f;
     }
     const mag = Math.min(1, Math.hypot(move.x, move.y));
-    const speedFactor = this._updateSprint(dt, ctrl, mag);
+    const wasSwimming = !this.isBot && map.isWaterAt(this.x, this.y);
+    const speedFactor = this._updateSprint(dt, wasSwimming ? { ...ctrl, sprint: false } : ctrl, mag)
+      * (wasSwimming ? this.cfg.swimSpeedFactor ?? 0.48 : 1);
     this._updateSuppression(dt);
     const speed = this.speed * speedFactor;
-    const p = map.moveAndCollide(this.x, this.y, this.hw, this.hh, move.x * speed * dt, move.y * speed * dt);
+    const p = map.moveAndCollide(this.x, this.y, this.hw, this.hh, move.x * speed * dt, move.y * speed * dt, !this.isBot);
     this.vx = (p.x - this.x) / dt;
     this.vy = (p.y - this.y) / dt;
     this.x = p.x;
     this.y = p.y;
     this.moving = mag > 0.05;
+    this._updateSwimming(dt, game);
     this._updateFx(dt, mag);
 
     // Mira (calcolata dopo lo spostamento: per il mouse conta la posizione sullo schermo)
@@ -446,7 +453,7 @@ export class Player {
 
     // Granata (G / pulsante touch), verso la mira appena aggiornata
     this.throwCooldown = Math.max(0, this.throwCooldown - dt);
-    if (ctrl.grenade) this.throwGrenade(game);
+    if (ctrl.grenade && !this.swimming) this.throwGrenade(game);
 
     // Fuoco: automatico finché si tiene premuto, semiautomatico un colpo per pressione
     // (su touch le semiautomatiche possono ripetere tenendo lo stick, vedi input.touch.holdToRepeat)
@@ -464,10 +471,10 @@ export class Player {
     // (e, se l'arma ha autoReload, parte la ricarica). autoReloadEmpty (opzione del giocatore umano):
     // la ricarica parte da sola appena il caricatore si svuota, senza premere nulla.
     // correndo non si spara (premere il grilletto interrompe la corsa dal tick successivo)
-    const firing = !!ctrl.firing && !this.sprinting;
+    const firing = !!ctrl.firing && !this.sprinting && !this.swimming;
     const pressed = firing && !this.triggerHeld;
     const auto = w.auto || !!ctrl.repeat;
-    if (this.reload) {
+    if (this.reload || this.swimming) {
       this.shotQueued = false;
     } else if (this.ammo <= 0) {
       this.shotQueued = false;
@@ -637,8 +644,31 @@ export class Player {
     return { angle, dx, dy };
   }
 
+  _updateSwimming(dt, game) {
+    const swimming = !this.isBot && game.map.isWaterAt(this.x, this.y);
+    const entered = swimming && !this.swimming;
+    this.swimming = swimming;
+    if (!swimming) return;
+    this.sprinting = false;
+    const speed = Math.hypot(this.vx, this.vy);
+    if (entered) {
+      this.swimPhase = 0;
+      this.swimAngle = this.angle;
+      this.swimStrokeIn = 0.28;
+      game.effects.impact('swim_entry', this.x, this.y);
+    }
+    if (speed < 1) return;
+    this.swimAngle = Math.atan2(this.vy, this.vx);
+    this.swimPhase += dt * Math.min(1, speed / (this.speed * (this.cfg.swimSpeedFactor ?? 0.48))) * 9;
+    this.swimStrokeIn -= dt;
+    if (this.swimStrokeIn <= 0) {
+      this.swimStrokeIn = 0.35;
+      game.effects.impact('swim_stroke', this.x, this.y);
+    }
+  }
+
   vaultDestination(game, move) {
-    if (this.dead || this.vehicle || this.vault) return null;
+    if (this.dead || this.vehicle || this.vault || game.map.isWaterAt(this.x, this.y)) return null;
     const { map } = game;
     const size = map.size;
     const moving = Math.hypot(move.x, move.y) > 0.15;
@@ -722,6 +752,7 @@ export class Player {
    * UnitLighting).
    */
   drawParts() {
+    if (this.swimming) return [];
     const [jx, jy] = this._jolt();
     if (this.vault) {
       const t = this.vault.progress;
@@ -742,8 +773,22 @@ export class Player {
     return parts;
   }
 
+  _drawSwimming(ctx) {
+    const sprite = this.assets.soldierSprite('soldier_swim', this.team, this.cfg.soldierStyle);
+    const frames = sprite.animations.swim.frames;
+    const phase = this.swimPhase / (Math.PI * 2);
+    const moving = Math.hypot(this.vx, this.vy) >= 1;
+    const frame = moving ? frames[Math.floor(phase * frames.length) % frames.length] : 0;
+    const [jx, jy] = this._jolt();
+    drawRotated(ctx, sprite, frame, this.x + jx, this.y + jy, this.swimAngle);
+  }
+
   draw(ctx) {
     if (this.dead || this.vehicle) return; // il corpo a terra è un cadavere di Game; a bordo si vede il mezzo
+    if (this.swimming) {
+      this._drawSwimming(ctx);
+      return;
+    }
     // rotazione di qualità (rotsprite.js): i dettagli del soldato restano leggibili anche in diagonale
     const parts = this.drawParts();
     for (const [sprite, frame, angle, dx, dy] of parts) drawRotated(ctx, sprite, frame, this.x + dx, this.y + dy, angle);

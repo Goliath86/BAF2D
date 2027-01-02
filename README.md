@@ -52,6 +52,8 @@ node --test tests/browser.test.mjs   # solo il gioco nel browser
 | Esc / P: pausa | Pulsante pausa in alto a sinistra (sotto la vita) |
 | F3: overlay di debug · F4: arma successiva · F5/F6: togli/ridai vita · F7: +1 granata · F8: cambia squadra · F9: +500 punti (debug) | |
 
+In acqua il giocatore nuota automaticamente. Si muove pi? lentamente e pu? riprendere a sparare una volta a riva.
+
 I tasti si possono cambiare da **Opzioni → Comandi** (due tasti per azione; salvati nel browser).
 
 ## Menu

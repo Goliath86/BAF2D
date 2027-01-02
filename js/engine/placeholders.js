@@ -714,6 +714,39 @@ const SPRITE_SHAPES = {
     drawHead(g, bx, cy, p, kit);
   },
 
+  soldier_swim(g, w, h, p, frame) {
+    const x = Math.floor(w / 2);
+    const y = Math.floor(h / 2);
+    const phase = ((frame - 1) / 16) * Math.PI * 2;
+    const foam = '#bce1ec';
+    rect(g, x - 8, y - 3, 9, 6, p.vestDark);
+    rect(g, x - 7, y - 3, 7, 5, p.uniform);
+
+    for (const side of [-1, 1]) {
+      const cycle = phase + (side === 1 ? Math.PI : 0);
+      const handX = frame ? Math.round(1 + 8 * Math.cos(cycle)) : 1;
+      const handY = side * (frame ? Math.round(5 + 2 * Math.sin(cycle)) : 6);
+      const elbowX = Math.round((handX - 2) * 0.5);
+      const elbowY = side * (frame ? Math.max(5, Math.abs(handY)) : 5);
+      // Il braccio di recupero emerge lateralmente, quello opposto tira sotto la superficie.
+      const reaching = !frame || Math.sin(cycle) >= 0;
+      line(g, x - 2, y + side * 3, x + elbowX, y + elbowY, reaching ? p.uniform : p.vestDark, 2);
+      line(g, x + elbowX, y + elbowY, x + handX, y + handY, reaching ? p.uniform : p.vestDark, 2);
+      rect(g, x + handX, y + handY, 2, 1, reaching ? p.glove : foam);
+
+      const kick = Math.sin(phase * 2 + (side === 1 ? Math.PI : 0));
+      if (frame && kick > 0.2) {
+        const footX = x - 11 - Math.round(kick * 2);
+        const footY = y + side * 3;
+        rect(g, footX, footY - 1, 4, 2, p.boot || p.packDark);
+        rect(g, footX, footY - 1, 2, 1, p.bootLight || p.pack);
+        rect(g, footX - 2, footY, 1, 1, foam);
+      }
+    }
+
+    drawHead(g, x + 3, y, p, p.kit === 'boonie' ? 'boonie' : 'helmet');
+  },
+
   /**
    * Soldato moderno, gambe (ruotano verso la direzione di marcia).
    * Frame 0 = fermo; frame 1..walkFrames = ciclo del passo.

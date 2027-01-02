@@ -531,6 +531,66 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.deepEqual(await T('sanity()'), []);
   });
 
+  it('Nuoto: rallentamento, animazione, suoni, fuoco bloccato e bot a riva', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      T.start('wadi', { team: 'blue', allies: 1, enemies: 0 });
+      const { player: p, map } = g;
+      const bot = g.bots.find((b) => b.unit.team === p.team).unit;
+      const col = 32, row = 95, size = map.size;
+      const water = map.tileset.byName.get('water').id;
+      const concrete = map.tileset.byName.get('concrete').id;
+      for (let x = col - 1; x <= col + 6; x++) map.setTile(x, row, x >= col && x < col + 6 ? water : concrete);
+      const start = col * size - 7;
+      const y = (row + 0.5) * size;
+      const sounds = [];
+      const play = g.audio.play;
+      g.audio.play = (name) => { sounds.push(name); return { stop() {} }; };
+      const tick = (unit, count, move, firing = false) => {
+        for (let i = 0; i < count; i++) unit.update(1 / 60, g, { move, aim: () => 0, firing });
+      };
+      const east = { x: 1, y: 0 };
+      const still = { x: 0, y: 0 };
+      try {
+        Object.assign(p, { x: start, y });
+        tick(p, 32, east);
+        const entered = p.swimming && sounds.filter((name) => name === 'swim_entry').length === 1;
+        const strokeSound = sounds.includes('swim_stroke');
+        const slow = Math.abs(p.vx / p.speed - p.cfg.swimSpeedFactor) < 1e-6;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(size / 2 - p.x, size / 2 - p.y);
+        p.draw(ctx);
+        const visible = p.swimPhase > 0 && ctx.getImageData(0, 0, size, size).data.some((v) => v > 0);
+        const sprite = g.assets.soldierSprite('soldier_swim', p.team, p.cfg.soldierStyle);
+        const sheet = sprite.image.getContext('2d');
+        const pixels = (frame, x, y, w, h) => [...sheet.getImageData(frame * sprite.fw + x, y, w, h).data];
+        const head = pixels(0, 18, 11, 3, 3).join();
+        const sameHead = sprite.animations.swim.frames.every((frame) => pixels(frame, 18, 11, 3, 3).join() === head);
+        const feet = sprite.animations.swim.frames.map((frame) => pixels(frame, 0, 7, 5, 4));
+        const kicks = feet.some((area) => area.some((v) => v > 0)) && feet.some((area) => area.every((v) => v === 0));
+        const ammo = p.ammo;
+        const soundCount = sounds.length;
+        tick(p, 30, still, true);
+        const quiet = sounds.length === soundCount;
+        const blockedFire = p.ammo === ammo && g.bullets.length === 0;
+        tick(p, 70, { x: -1, y: 0 });
+        const ashore = !p.swimming && !map.isWaterAt(p.x, p.y);
+        tick(p, 1, still, true);
+        const firesAshore = p.ammo < ammo;
+        Object.assign(bot, { x: start, y });
+        tick(bot, 50, east);
+        const botDry = !bot.swimming && bot.x + bot.hw <= col * size;
+        return { entered, strokeSound, slow, visible, sameHead, kicks, quiet, blockedFire, ashore, firesAshore, botDry };
+      } finally {
+        g.audio.play = play;
+      }
+    })()`);
+    for (const [check, passed] of Object.entries(result)) assert.equal(passed, true, check);
+  });
+
   it('Vault: spazio e touch, posa in aria, fuoco bloccato e danni ricevuti', async () => {
     await openGame();
     const result = await ev(`(() => {

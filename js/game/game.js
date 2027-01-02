@@ -851,7 +851,7 @@ export class Game {
         }
         const dx = ox < oy ? ox * Math.sign(u.x - v.x || 1) : 0;
         const dy = ox < oy ? 0 : oy * Math.sign(u.y - v.y || 1);
-        const p = this.map.moveAndCollide(u.x, u.y, u.hw, u.hh, dx, dy);
+        const p = this.map.moveAndCollide(u.x, u.y, u.hw, u.hh, dx, dy, !u.isBot);
         u.x = p.x;
         u.y = p.y;
       }
@@ -1313,7 +1313,7 @@ export class Game {
 
   _launcherSource() {
     const p = this.player;
-    if (p.dead || this.ended || this.playerBrain) return null;
+    if (p.dead || p.swimming || this.ended || this.playerBrain) return null;
     const v = p.vehicle;
     if (v) {
       if (!v.def.launcherLock) return null;
@@ -1754,7 +1754,7 @@ export class Game {
     const pressed = this.input.wasPressed('pickup');
     this.vehicleOffer = null;
     this.pickupOffer = null;
-    if (!p.dead && !p.vault && !this.attract) {
+    if (!p.dead && !p.vault && !p.swimming && !this.attract) {
       if (p.vehicle) {
         if (pressed) this._exitVehicle(p);
       } else {

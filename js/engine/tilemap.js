@@ -1058,6 +1058,10 @@ export class TileMap {
     return this.isSolidTile(Math.floor(px / this.size), Math.floor(py / this.size));
   }
 
+  isWaterAt(px, py) {
+    return this.tileAt(Math.floor(px / this.size), Math.floor(py / this.size))?.terrain === 'water';
+  }
+
   /**
    * Il tile ferma colpi e vista (solido e senza "shootThrough", es. l'acqua blocca il passaggio
    * ma non i proiettili). Fuori mappa = sì.
@@ -1072,7 +1076,7 @@ export class TileMap {
     return this.blocksShotTile(Math.floor(px / this.size), Math.floor(py / this.size));
   }
 
-  rectHitsSolid(left, top, w, h) {
+  rectHitsSolid(left, top, w, h, allowWater = false) {
     const s = this.size;
     const x0 = Math.floor(left / s);
     const y0 = Math.floor(top / s);
@@ -1080,7 +1084,7 @@ export class TileMap {
     const y1 = Math.floor((top + h - 1e-6) / s);
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
-        if (this.isSolidTile(tx, ty)) return true;
+        if (this.isSolidTile(tx, ty) && !(allowWater && this.tileAt(tx, ty)?.terrain === 'water')) return true;
       }
     }
     return false;
@@ -1091,13 +1095,13 @@ export class TileMap {
    * asse per asse (permette di "scivolare" lungo i muri).
    * Presuppone spostamenti per tick inferiori alla dimensione di un tile.
    */
-  moveAndCollide(x, y, hw, hh, dx, dy) {
+  moveAndCollide(x, y, hw, hh, dx, dy, allowWater = false) {
     const s = this.size;
     const eps = 1e-4;
 
     if (dx !== 0) {
       x += dx;
-      if (this.rectHitsSolid(x - hw, y - hh, hw * 2, hh * 2)) {
+      if (this.rectHitsSolid(x - hw, y - hh, hw * 2, hh * 2, allowWater)) {
         if (dx > 0) x = Math.floor((x + hw) / s) * s - hw - eps;
         else x = (Math.floor((x - hw) / s) + 1) * s + hw + eps;
       }
@@ -1105,7 +1109,7 @@ export class TileMap {
 
     if (dy !== 0) {
       y += dy;
-      if (this.rectHitsSolid(x - hw, y - hh, hw * 2, hh * 2)) {
+      if (this.rectHitsSolid(x - hw, y - hh, hw * 2, hh * 2, allowWater)) {
         if (dy > 0) y = Math.floor((y + hh) / s) * s - hh - eps;
         else y = (Math.floor((y - hh) / s) + 1) * s + hh + eps;
       }

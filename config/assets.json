@@ -215,6 +215,17 @@
         "camouflage": { "scale": 6, "seed": 11, "split": [0.35, 0.65], "tones": [["#5a5238", "#746a4c", "#3c3624"], ["#4a5634", "#606e46", "#323a22"]] }
       }
     },
+    "soldier_swim": {
+      "extends": "soldier_rifle",
+      "frameWidth": 32,
+      "frameHeight": 24,
+      "origin": [16, 12],
+      "placeholder": { "shape": "soldier_swim" },
+      "animations": {
+        "idle": { "frames": [0], "fps": 1 },
+        "swim": { "frames": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "fps": 22 }
+      }
+    },
     "soldier_legs": {
       "src": null,
       "frameWidth": 24,
@@ -788,6 +799,14 @@
   },
 
   "sounds": {
+    "swim_entry": {
+      "volume": 0.20,
+      "placeholder": { "wave": "noise", "duration": 0.32, "lowpass": 1550, "lowpassEnd": 430 }
+    },
+    "swim_stroke": {
+      "volume": 0.11,
+      "placeholder": { "wave": "noise", "duration": 0.23, "lowpass": 900, "lowpassEnd": 320 }
+    },
     "shoot_rifle": {
       "src": ["assets/sounds/shoot_rifle_1.mp3", { "file": "assets/sounds/shoot_rifle_2.mp3", "volume": 1.15 }],
       "variantMode": "owner",

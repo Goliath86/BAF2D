@@ -436,7 +436,13 @@ export class AudioManager {
       src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = dur > buf.duration;
-      src.connect(g);
+      if (p.lowpass) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(p.lowpass, t);
+        if (p.lowpassEnd) filter.frequency.exponentialRampToValueAtTime(p.lowpassEnd, t + dur);
+        src.connect(filter).connect(g);
+      } else src.connect(g);
       src.start(t, Math.random() * Math.max(0, buf.duration - dur));
       src.stop(t + dur + 0.02);
       return src;

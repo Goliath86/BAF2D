@@ -529,6 +529,7 @@
     "legsTurnSpeed": 14,
     "backpedalAngleDeg": 100,
     "speed": 90,
+    "swimSpeedFactor": 0.48,
     "maxHealth": 100,
     "deadSprite": "soldier_dead",
     "deadOffset": 4,
