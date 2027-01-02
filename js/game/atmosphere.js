@@ -61,7 +61,8 @@ export class Atmosphere {
         const g = this._copy.getContext('2d');
         g.globalCompositeOperation = 'copy';
         g.drawImage(ctx.canvas, 0, 0);
-        ctx.drawImage(this._copy, 0, 0);
+        // La copia ha la densità del buffer, ma la destinazione usa le unità della scena.
+        ctx.drawImage(this._copy, 0, 0, w, h);
       } else {
         ctx.fillStyle = o.color || '#808080';
         ctx.fillRect(0, 0, w, h);

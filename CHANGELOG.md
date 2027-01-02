@@ -3,6 +3,25 @@
 All notable changes to BAF2D. Versions follow [semantic versioning](https://semver.org/); the current version is
 in `config/game.json` (`version`) and shown at the bottom of the main menu panel.
 
+## [1.7.0] — 2027-01-02
+
+### Added
+- **Wadi al-Sahl**, an asymmetric desert valley with seven flags, three river crossings, a fortified bridge,
+  a domed old quarter and separate vehicle bases.
+- **2D illustrated rendering** for the five playable maps. It adds smoother soldiers, vehicles, effects and
+  lighting, and more detailed surfaces. Briefings open on a landmark from each map. Pixel art remains selectable.
+- **Five soldier classes** with selectable loadouts. Engineers can lock onto visible enemy vehicles, Support
+  drops ammo crates, Recon briefly raises the camera and slows the action, and Medics heal nearby allies.
+- **New sound effects**, including tank and helicopter engines, distinct squad orders, flag capture
+  and loss, hit and kill feedback, and breaking wood.
+
+### Changed
+- The soldier's saved appearance is visible in combat and when switching weapons.
+- Crossroads and Test Arena are available as development test maps and were removed from the match menu.
+
+### Fixed
+- Colour grading stays aligned at higher canvas densities, fixing ghost flags and terrain in countryside maps.
+
 ## [1.6.0] — 2026-12-13
 
 ### Added

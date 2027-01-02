@@ -1,4 +1,4 @@
-# BAF2D — itch.io page (v1.6.0)
+# BAF2D — itch.io page (v1.7.0)
 
 Copy each block into the matching field of the itch.io "Edit game" page.
 
@@ -10,13 +10,13 @@ BAF2D
 
 ## Short description or tagline
 
-Top-down pixel-art capture the flag in sun, rain, fog or darkness: boot camp training, destructible maps, your own squad, vehicles and helicopters, medals, unlocks and a map editor.
+Top-down flag conquest in illustrated 2D or crisp pixel art, with destructible battlefields, five soldier classes, squad orders, vehicles and a map editor.
 
 ## Classification / Kind of project
 
 - Classification: **Games**
-- Kind of project: **HTML** (upload `dist/BAF2D-1.6.0-html5.zip`, tick "This file will be played in the browser")
-- Second upload: `dist/BAF2D-1.6.0-windows.zip`, platform **Windows** (downloadable, not played in the browser).
+- Kind of project: **HTML** (upload `dist/BAF2D-1.7.0-html5.zip`, tick "This file will be played in the browser")
+- Second upload: `dist/BAF2D-1.7.0-windows.zip`, platform **Windows** (downloadable, not played in the browser).
   Name it "BAF2D for Windows (64-bit)".
 - Release status: **Released**
 
@@ -34,15 +34,16 @@ In the itch.io editor, switch the description field to **HTML** (the `<>` button
 ```html
 <h2>Capture the flag. Hold the line. Bring a rocket launcher.</h2>
 
-<p><strong>BAF2D</strong> is a fast top-down shooter in crisp pixel art. Take the flags, hold them, and drain the
+<p><strong>BAF2D</strong> is a fast top-down shooter with illustrated 2D and pixel-art modes. Take the flags, hold them, and drain the
 enemy's tickets before they drain yours. Up to 8 vs 8 against smart bots that take cover, flank, throw grenades and
 drive tanks.</p>
 
 <ul>
-  <li><strong>Six maps that break apart</strong>, up to a huge river delta: walls crumble, tanks crush sandbags,
+  <li><strong>Five maps that break apart</strong>, from the fortified desert valley of Wadi al-Sahl to a huge river delta: walls crumble, tanks crush sandbags,
   craters stay.</li>
   <li><strong>Jeeps, tanks and attack helicopters</strong>, plus a rocket launcher to bring them down.</li>
   <li><strong>Your own squad</strong> to send after any flag with a single key.</li>
+  <li><strong>Five soldier classes</strong> with distinct loadouts, including healing, ammo resupply and vehicle lock-on.</li>
   <li><strong>Day, night, rain or fog</strong>: at night only muzzle flashes and fires light the way.</li>
   <li><strong>18 ranks, 17 medals</strong> and gear to unlock for the soldier you dress yourself.</li>
   <li><strong>Training</strong> with a drill sergeant, three difficulty levels and a <strong>map editor</strong>.</li>
@@ -57,7 +58,7 @@ English and Italian.</p>
 <strong>Q</strong> switch weapon · <strong>T</strong> squad order · <strong>Esc</strong> pause.<br>
 Keys can be changed in Options. First time? Start with <em>Training</em>.</p>
 
-<p><em>Everything is drawn in code, pixel by pixel. Sounds and music: public domain (CC0). Made in plain JavaScript,
+<p><em>Drawn in code and made in plain JavaScript,
 no engine. Source code under GNU GPL v3.</em></p>
 ```
 
@@ -76,6 +77,10 @@ no engine. Source code under GNU GPL v3.</em></p>
 ## Cover image and screenshots
 
 - Cover image: `arts/cover.png` (630 × 500, the size itch.io asks for).
+- New in 1.7.0 (in `arts/screenshots/v1.7.0/`):
+  1. `wadi-bridge.png` — Infantry and a tank push across the fortified river crossing at Wadi al-Sahl.
+  2. `wadi-briefing.png` — The illustrated briefing opens over Wadi's central bridge.
+  3. `countryside-illustrated.png` — Rain over the farm courtyard, with illustrated brick, timber and ground textures.
 - Screenshots (1920 × 1080, in `arts/screenshots/`), suggested order and captions:
   1. `rain_countryside.png` — Rain over the countryside farm: craters, puddles and a firefight between the barns.
   2. `reedwater_delta.png` — Reedwater Delta from a high camera: a plank bridge over one of the river branches.
@@ -102,6 +107,38 @@ no engine. Source code under GNU GPL v3.</em></p>
   `soldier_unlocks.png` (still valid, use them if you want more), `leaderboard.png` (superseded by `match_end.png`),
   `editor.png` (superseded by `map_editor.png`), and the pre-1.4 battle shots `oasis_battle.png`,
   `crossroads_firefight.png`, `promotion.png`, `apache_rocket.png` (older graphics).
+
+## Release notes (devlog) — v1.7.0
+
+**Title: BAF2D 1.7.0 — Wadi al-Sahl, illustrated battlefields and new combat audio**
+
+- **Type:** Update
+- **Suggested cover:** `arts/screenshots/v1.7.0/wadi-bridge.png`
+- **More screenshots:** `wadi-briefing.png` and `countryside-illustrated.png` in the same folder.
+
+---
+
+BAF2D 1.7.0 brings a new desert battlefield, a softer illustrated look and new combat sounds. You can play the update in your browser or download it for Windows.
+
+### Wadi al-Sahl
+
+Three bridges cross a winding river between an expedition camp and a military garrison. Fight for seven flags across a fortified crossing, a turquoise-domed old quarter, a supply depot, a radio post and a pumping station. Both sides have jeeps, tanks and helicopters. The two sides of the valley have different terrain and routes, so the best approach depends on where you start.
+
+### Illustrated 2D, across all five battlefields
+
+Soldiers and vehicles have smoother outlines and softer shadows. Sandbags have visible seams, the concrete has hairline cracks, and rivers catch the light along their banks. Each map's briefing opens over a landmark, from the desert oasis to the mill island. Prefer the original look? Pixel art is still available under **Options → Art style**.
+
+### New sounds for the things you need to hear
+
+The tank and helicopter have dedicated engine loops, and **Attack**, **Defend**, **Follow me** and **Use your initiative** each have their own audio cue. There are also new sounds for capturing or losing a flag, scoring a kill, hitting armour, and breaking wooden cover. The Engineer's launcher gives increasingly rapid beeps and a sustained tone when it locks on.
+
+### Pick your role before deploying
+
+Choose **Assault**, **Engineer**, **Support**, **Recon** or **Medic** before the match or when you respawn. Drop an ammo crate for your squad, heal a nearby teammate, or use Recon's wider view and brief slow motion to read the fight. Your soldier's saved outfit is now visible in combat, too.
+
+Pick **Wadi al-Sahl** in **New Game** and see which crossing your squad can hold.
+
+---
 
 ## Release notes (devlog) — v1.6.0
 

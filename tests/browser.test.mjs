@@ -651,6 +651,27 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.equal(await ev('BAF2D.lights.flashes.length'), 0, 'lampi rimasti accesi');
   });
 
+  it('atmosfera: la copia per il colore resta allineata sul canvas illustrato a densità doppia', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const { constructor: Atmosphere } = BAF2D.atmosphere;
+      const atmosphere = new Atmosphere();
+      atmosphere.setGrade([{ op: 'self', mode: 'multiply', alpha: 0.5 }]);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 40;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, 20, 20);
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(4, 4, 2, 2);
+      atmosphere.drawGrade(ctx, 20, 20);
+      const redAt = (x, y) => ctx.getImageData(x, y, 1, 1).data[0];
+      return { adjusted: redAt(9, 9) < 128, ghost: redAt(18, 18), scale: ctx.getTransform().a };
+    })()`);
+    assert.deepEqual(result, { adjusted: true, ghost: 255, scale: 2 });
+  });
+
   it('atmosfera: correzione di colore per mappa, vignettatura, grana, pioggia, nebbia, ciclo giorno -> notte', async () => {
     await openGame();
     const W = game.menu.weathers;
