@@ -127,6 +127,7 @@ export class Assets {
         id: t.id,
         name: t.name,
         solid: !!t.solid,
+        vaultable: !!t.vaultable,
         shootThrough: !!t.shootThrough, // solido per il movimento ma non per colpi e vista (es. acqua)
         edge: t.edge || null, // bordo verso i tile di un altro gruppo (TileMap._drawEdges)
         terrain: t.terrain || null, // terreno per la fusione dei bordi (tileset.terrains, TileMap._drawBlend)

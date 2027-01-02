@@ -531,6 +531,62 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     assert.deepEqual(await T('sanity()'), []);
   });
 
+  it('Vault: spazio e touch, posa in aria, fuoco bloccato e danni ricevuti', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      T.start('arena', { team: 'blue', allies: 0, enemies: 0 });
+      const { player: p, map, input } = g;
+      const col = 9, row = 58, size = map.size;
+      map.setTile(col, row, 3);
+      map.setTile(col + 1, row, 0);
+      p.x = col * size - p.hw;
+      p.y = (row + 0.5) * size;
+      p.angle = 0;
+      const start = p.x;
+      const available = !!p.vaultDestination(g, { x: 0, y: 0 });
+      input.enabled = true;
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+      const ctrl = g._humanControl();
+      const pressed = ctrl.vault && !ctrl.firing;
+      const fire = { ...ctrl, firing: true };
+      const ammo = p.ammo;
+      p.update(0.18, g, fire);
+      const airborne = !!p.vault && p.x > start && p.drawParts().at(-1)[4] < -4;
+      const bullet = { x: p.x, y: p.y, team: 'red', damage: 8, dx: 1, dy: 0 };
+      const hp = p.health;
+      const hit = g._unitHit(bullet);
+      if (hit) g._hitUnit(bullet, hit);
+      const vulnerable = p.health < hp;
+      p.update(0.25, g, { ...fire, vault: false });
+      const landed = !p.vault && p.x - p.hw > (col + 1) * size;
+      const noFire = p.ammo === ammo && g.bullets.length === 0;
+      input.releaseAll();
+      input._setMode('touch');
+      p.angle = Math.PI;
+      const button = input.sticks.buttons.find((b) => b.action === 'vault');
+      const pos = input.sticks.buttonGeometry(button);
+      input.sticks.onDown({ clientX: pos.x, clientY: pos.y, pointerId: 7 });
+      const touch = g._humanControl();
+      p.update(0.1, g, touch);
+      const touchVault = touch.vault && !!p.vault;
+      p.update(0.35, g, { ...touch, vault: false });
+      const returned = !p.vault && p.x + p.hw < col * size;
+      input.releaseAll();
+
+      map.setTile(col, row, 1);
+      p._startVault(g, { x: 1, y: 0 });
+      const rejectsHighWall = !p.vault;
+      map.setTile(col, row, 3);
+      map.setTile(col + 1, row, 3);
+      p._startVault(g, { x: 1, y: 0 });
+      const rejectsBlockedLanding = !p.vault && !p.vaultDestination(g, { x: 1, y: 0 });
+      return { available, pressed, airborne, vulnerable, landed, noFire, touchVault, returned,
+        rejectsHighWall, rejectsBlockedLanding };
+    })()`);
+    for (const [check, passed] of Object.entries(result)) assert.equal(passed, true, check);
+  });
+
   it('touch su telefono: i pulsanti non finiscono sotto la minimappa, fuori schermo o uno sopra l\'altro', async () => {
     const sizes = [[844, 390], [740, 360], [926, 428], [667, 375]];
     try {

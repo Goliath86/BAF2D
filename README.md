@@ -43,7 +43,8 @@ node --test tests/browser.test.mjs   # solo il gioco nel browser
 |---|---|
 | WASD / frecce: muovi (su, giù, strafe) | Stick sinistro: muovi |
 | Mouse: mira | Stick destro: mira |
-| Click sinistro / Spazio: spara | Stick destro spinto oltre il cerchio tratteggiato: spara |
+| Click sinistro: spara | Stick destro spinto oltre il cerchio tratteggiato: spara |
+| Spazio: scavalca un ostacolo basso vicino | Pulsante con la freccia ad arco, vicino allo stick sinistro |
 | R: ricarica | Pulsante tondo sopra lo stick destro: ricarica |
 | G: lancia una granata (verso il mirino) | Pulsante con la granata, a sinistra dello stick destro |
 | E / F: raccogli arma, sali/scendi da un mezzo | Pulsante che compare vicino a un'arma o a un mezzo (porta = scendi) |

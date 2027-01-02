@@ -43,6 +43,7 @@ export class Player {
     this.isBot = false;
     // a bordo di un mezzo: posizione = quella del mezzo (Game._syncDriver), niente disegno né colpi ricevuti
     this.vehicle = null;
+    this.vault = null;
     this.vehicleBrain = null; // IA di guida (bot)
     this.cooldown = 0;
     this.triggerHeld = false; // per le armi semiautomatiche (un colpo per pressione)
@@ -398,6 +399,11 @@ export class Player {
   update(dt, game, ctrl) {
     if (this.dead) return; // nessun controllo da morto
     const { map } = game;
+    if (ctrl.vault && !this.vault) this._startVault(game, ctrl.move);
+    if (this.vault) {
+      this._updateVault(dt, game, ctrl);
+      return;
+    }
 
     // Cambio d'arma (Q / pulsante touch / IA); arma speciale scarica e senza scorta: via
     this.switchCooldown = Math.max(0, this.switchCooldown - dt);
@@ -631,6 +637,78 @@ export class Player {
     return { angle, dx, dy };
   }
 
+  vaultDestination(game, move) {
+    if (this.dead || this.vehicle || this.vault) return null;
+    const { map } = game;
+    const size = map.size;
+    const moving = Math.hypot(move.x, move.y) > 0.15;
+    const dx = moving ? move.x : Math.cos(this.angle);
+    const dy = moving ? move.y : Math.sin(this.angle);
+    const horizontal = Math.abs(dx) >= Math.abs(dy);
+    const direction = Math.sign(horizontal ? dx : dy);
+    const axis = horizontal ? this.x : this.y;
+    const across = horizontal ? this.y : this.x;
+    const half = horizontal ? this.hw : this.hh;
+    const acrossHalf = horizontal ? this.hh : this.hw;
+    const edge = axis + direction * half;
+    const column = Math.floor((edge - direction * 1e-6) / size) + direction;
+    const face = (column + (direction < 0 ? 1 : 0)) * size;
+    if ((face - edge) * direction > 8) return;
+    let obstacle = false;
+    for (let lane = Math.floor((across - acrossHalf) / size); lane <= Math.floor((across + acrossHalf - 0.01) / size); lane++) {
+      const tile = map.tileAt(horizontal ? column : lane, horizontal ? lane : column);
+      if (!tile?.solid) continue;
+      if (!tile.vaultable) return;
+      obstacle = true;
+    }
+    if (!obstacle) return;
+    const landing = face + direction * (size + half + 1);
+    const x = horizontal ? landing : this.x;
+    const y = horizontal ? this.y : landing;
+    if (map.rectHitsSolid(x - this.hw, y - this.hh, this.hw * 2, this.hh * 2)) return;
+    if (game.vehicleAt(x, y, Math.max(this.hw, this.hh))) return;
+    return { x, y };
+  }
+
+  _startVault(game, move) {
+    const destination = this.vaultDestination(game, move);
+    if (!destination) return;
+    const { x, y } = destination;
+    this.vault = { startX: this.x, startY: this.y, x, y, progress: 0 };
+    this.angle = Math.atan2(y - this.y, x - this.x);
+    this.sprinting = false;
+    this.moving = false;
+    this.shotQueued = false;
+  }
+
+  _updateVault(dt, game, ctrl) {
+    const v = this.vault;
+    v.progress = Math.min(1, v.progress + dt / 0.42);
+    const t = v.progress * v.progress * (3 - 2 * v.progress);
+    const x = v.startX + (v.x - v.startX) * t;
+    const y = v.startY + (v.y - v.startY) * t;
+    this.vx = (x - this.x) / dt;
+    this.vy = (y - this.y) / dt;
+    this.x = x;
+    this.y = y;
+    this.triggerHeld = !!ctrl.firing;
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    this.switchCooldown = Math.max(0, this.switchCooldown - dt);
+    this.throwCooldown = Math.max(0, this.throwCooldown - dt);
+    this._updateReload(dt, game);
+    this._updateSuppression(dt);
+    this._updateFx(dt, 0);
+    if (v.progress === 1) {
+      if (game.map.rectHitsSolid(v.x - this.hw, v.y - this.hh, this.hw * 2, this.hh * 2)
+        || game.vehicleAt(v.x, v.y, Math.max(this.hw, this.hh))) {
+        this.x = v.startX;
+        this.y = v.startY;
+        this.vx = this.vy = 0;
+      }
+      this.vault = null;
+    }
+  }
+
   /** Sobbalzo quando colpito (px), per gambe e busto. */
   _jolt() {
     const ft = this.cfg.animation?.hitFlash ?? 0.12;
@@ -645,6 +723,18 @@ export class Player {
    */
   drawParts() {
     const [jx, jy] = this._jolt();
+    if (this.vault) {
+      const t = this.vault.progress;
+      const lift = Math.sin(Math.PI * t);
+      const dx = Math.cos(this.angle);
+      const dy = Math.sin(this.angle);
+      const parts = [];
+      if (this.legs) parts.push([this.legs, this.legsAnim.frame, this.angle + lift * 0.6,
+        jx - dx * lift * 3, jy - dy * lift * 3 - lift * 5]);
+      parts.push([this.sprite, this.anim.frame, this.angle - lift * 0.45,
+        jx + dx * lift * 2, jy + dy * lift * 2 - lift * 8]);
+      return parts;
+    }
     const parts = [];
     if (this.legs) parts.push([this.legs, this.legsAnim.frame, this.legsAngle, jx, jy]);
     const b = this._bodyPose();

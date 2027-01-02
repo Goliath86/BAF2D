@@ -192,6 +192,10 @@ export class Hud {
       this._text(ui, u, mode.pickup, Math.round(mode.screen.x), Math.round(mode.screen.y + (pc.offset ?? 10)),
         pc.fontSize ?? 6, pc.color || '#ffd36b', 'center');
     }
+    if (mode?.vaultPrompt && mode.screen) {
+      this._text(ui, u, mode.vaultPrompt, Math.round(mode.screen.x), Math.round(mode.screen.y - 17),
+        this.cfg.pickup?.fontSize ?? 6, this.cfg.pickup?.color || '#ffd36b', 'center');
+    }
     if (mode?.vehicle) this._drawVehicle(ui, u, display.cssWidth, mode.vehicle);
     else this._drawWeapon(ui, u, display.cssWidth, player, mode?.holster);
     if (mode?.reloadPrompt) this._drawReloadPrompt(ui, u, display, mode.reloadPrompt);

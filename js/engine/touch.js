@@ -205,7 +205,7 @@ export class TouchSticks {
   _drawButton(ctx, b, st) {
     const { x, y, r } = this.buttonGeometry(b);
     const down = b.id !== null;
-    const accent = st.alert ? 'rgba(255,90,70,0.95)' : b.color || 'rgba(255,255,255,0.7)';
+    const accent = st.alert ? 'rgba(255,90,70,0.95)' : st.color || b.color || 'rgba(255,255,255,0.7)';
     const icon = st.icon || b.icon; // il gioco può cambiare icona (es. granata -> razzi alla guida di un mezzo)
 
     ctx.save();
@@ -219,7 +219,19 @@ export class TouchSticks {
     ctx.strokeStyle = accent;
     ctx.stroke();
 
-    if (icon === 'reload') {
+    if (icon === 'vault') {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(2, r * 0.1);
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.6, y + r * 0.3);
+      ctx.quadraticCurveTo(x, y - r * 1.15, x + r * 0.6, y + r * 0.1);
+      ctx.moveTo(x + r * 0.25, y);
+      ctx.lineTo(x + r * 0.6, y + r * 0.1);
+      ctx.lineTo(x + r * 0.58, y - r * 0.27);
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.fillRect(x - r * 0.22, y + r * 0.23, r * 0.44, r * 0.24);
+    } else if (icon === 'reload') {
       // freccia circolare
       const ir = r * 0.62;
       const a0 = -Math.PI * 0.35;

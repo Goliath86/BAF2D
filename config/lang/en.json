@@ -25,7 +25,7 @@
     "Under suppressing fire your aim gets worse: change position."
   ],
   "start": {
-    "hintTouch": "Left stick: move · Right stick: aim · Round buttons: reload, grenade\n(push the right stick past the dashed circle to fire)",
+    "hintTouch": "Left stick: move · Right stick: aim · Round buttons: reload, grenade, vault\n(push the right stick past the dashed circle to fire)",
     "objective": "Capture the flags by staying close to them. Every death and every flag held by the enemy costs tickets: the team that runs out loses."
   },
   "menu": {
@@ -148,6 +148,7 @@
       "left": "Move left",
       "right": "Move right",
       "fire": "Fire",
+      "vault": "Vault",
       "reload": "Reload",
       "grenade": "Grenade",
       "pickup": "Pick up / vehicle",
@@ -266,6 +267,8 @@
     "pickupTouch": "Pick up {weapon}",
     "holster": "[{key}] {weapon}",
     "enter": "[{key}] Get in: {vehicle}",
+    "vault": "[{key}] Vault",
+    "vaultTouch": "Vault",
     "enterTouch": "Get in: {vehicle}",
     "exit": "[{key}] Get out",
     "exitTouch": "Tap the door button to get out",

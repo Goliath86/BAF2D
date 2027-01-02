@@ -637,6 +637,7 @@ export class Game {
     return {
       move,
       sprint,
+      vault: input.wasPressed('vault'),
       aim: (u) => input.getAim(u.x - Math.round(camera.x), u.y - Math.round(camera.y)),
       firing: input.isFiring(),
       reload: input.wasPressed('reload'),
@@ -1753,7 +1754,7 @@ export class Game {
     const pressed = this.input.wasPressed('pickup');
     this.vehicleOffer = null;
     this.pickupOffer = null;
-    if (!p.dead && !this.attract) {
+    if (!p.dead && !p.vault && !this.attract) {
       if (p.vehicle) {
         if (pressed) this._exitVehicle(p);
       } else {
@@ -2635,6 +2636,7 @@ export class Game {
 
     const live = this.running && !this.attract; // partita del giocatore (non la dimostrativa del menu)
     const playing = live && !this.suspended && !this.ended && !this.player.dead;
+    const vaultReady = playing && !!this.player.vaultDestination(this, input.getMove());
     // tempo reale tra due disegni (smorzamento del mirino dinamico)
     const now = performance.now();
     const rdt = this.renderAt ? Math.min(0.1, (now - this.renderAt) / 1000) : 0;
@@ -2668,6 +2670,9 @@ export class Game {
         },
         screen: { x: this.player.x - cx, y: this.player.y - cy }, // posizione del giocatore sullo schermo (px di gioco)
         pickup: playing ? this._pickupPrompt() : null,
+        vaultPrompt: vaultReady ? this.i18n.t(input.mode === 'touch' ? 'hud.vaultTouch' : 'hud.vault', {
+          key: keyName(input.bindings.vault?.[0], this.i18n),
+        }) : null,
         reloadPrompt: playing ? this._reloadPrompt() : null,
         vehicle: this.player.vehicle ? this._vehicleHud(this.player.vehicle) : null,
         holster: this._holsterHud(),
@@ -2697,6 +2702,7 @@ export class Game {
           pickup: { hidden: false, icon: 'exit' },
           switchWeapon: { hidden: true },
           classAbility: { hidden: true },
+          vault: { hidden: true },
         });
       } else {
         input.sticks.draw(ui, {
@@ -2707,6 +2713,7 @@ export class Game {
           switchWeapon: { hidden: !p.holster }, // solo con due armi
           squadOrder: { hidden: !this.bots.some((b) => b.playerSquad) },
           classAbility: this._touchClassAbility(p),
+          vault: { hidden: p.dead, disabled: !vaultReady, color: vaultReady ? '#ffd36b' : null },
         });
       }
     }

@@ -25,7 +25,7 @@
     "Sotto il fuoco di soppressione la mira peggiora: cambia posizione."
   ],
   "start": {
-    "hintTouch": "Stick SX: muovi · Stick DX: mira · Pulsanti tondi: ricarica, granata\n(spingi lo stick DX oltre il cerchio tratteggiato per sparare)",
+    "hintTouch": "Stick SX: muovi · Stick DX: mira · Pulsanti tondi: ricarica, granata, scavalca\n(spingi lo stick DX oltre il cerchio tratteggiato per sparare)",
     "objective": "Conquista le bandiere restando vicino ad esse. Ogni morte e ogni bandiera in mano al nemico costano ticket: la squadra che li esaurisce perde."
   },
   "menu": {
@@ -148,6 +148,7 @@
       "left": "Sinistra",
       "right": "Destra",
       "fire": "Spara",
+      "vault": "Scavalca",
       "reload": "Ricarica",
       "grenade": "Granata",
       "pickup": "Raccogli / mezzo",
@@ -266,6 +267,8 @@
     "pickupTouch": "Raccogli {weapon}",
     "holster": "[{key}] {weapon}",
     "enter": "[{key}] Sali: {vehicle}",
+    "vault": "[{key}] Scavalca",
+    "vaultTouch": "Scavalca",
     "enterTouch": "Sali: {vehicle}",
     "exit": "[{key}] Scendi",
     "exitTouch": "Tocca il pulsante porta per scendere",
