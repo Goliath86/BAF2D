@@ -575,7 +575,7 @@ export class Game {
     const a = this.botsCfg.ensureAntiArmor;
     if (!a?.weapon || !this.weapons.has(a.weapon) || !this.vehicleSpawns?.length) return null;
     // mezzi che la squadra avversaria può guidare: suoi o neutrali
-    if (!this.vehicleSpawns.some((s) => s.team !== slot.team)) return null;
+    if (!this.vehicleSpawns.some((s) => !s.def.fixed && s.team !== slot.team)) return null;
     let have = 0;
     for (const b of this.bots) {
       if (b === slot || b.team !== slot.team) continue;
@@ -602,8 +602,7 @@ export class Game {
         const u = b.unit;
         if (u.vehicle) {
           // alla guida: comanda il mezzo con la sua IA di guida
-          u.vehicle.update(dt, this, u.vehicleBrain.think(dt, this));
-          this._syncDriver(u.vehicle);
+          this._updateBotVehicle(u, dt);
           continue;
         }
         u.update(dt, this, b.brain.think(dt, this));
@@ -653,8 +652,11 @@ export class Game {
     const p = this.player;
     if (p.vehicle && !p.dead) {
       const v = p.vehicle;
-      v.update(dt, this, this.playerBrain ? p.vehicleBrain.think(dt, this) : this._humanVehicleControl());
-      this._syncDriver(v);
+      if (this.playerBrain) this._updateBotVehicle(p, dt);
+      else {
+        v.update(dt, this, this._humanVehicleControl());
+        this._syncDriver(v);
+      }
       return;
     }
     const ctrl = this.playerBrain && !p.dead ? this.playerBrain.think(dt, this) : this._humanControl();
@@ -662,6 +664,16 @@ export class Game {
     if (this.playerBrain?.enterNow) {
       this._enterVehicle(p, this.playerBrain.enterNow);
       this.playerBrain.enterNow = null;
+    }
+  }
+
+  _updateBotVehicle(u, dt) {
+    const v = u.vehicle;
+    const control = u.vehicleBrain.think(dt, this);
+    if (control.exit) this._exitVehicle(u);
+    else {
+      v.update(dt, this, control);
+      this._syncDriver(v);
     }
   }
 
@@ -750,10 +762,14 @@ export class Game {
     u.reload = null;
     v.enter(u);
     if (u.isBot) {
+      if (v.def.fixed) v.botUseAt = this.time + 25;
       const squad = this.squads[u.team];
       u.vehicleBrain = new VehicleBrain(v, u, squad, this.aiCfg.vehicle || {});
     }
-    if (u === this.player) this.enteredAt = this.time;
+    if (u === this.player) {
+      this.enteredAt = this.time;
+      this.launcherLock = null;
+    }
     if (v.def.enterSound) this.audio.play(v.def.enterSound, v);
     this._syncDriver(v);
     return true;
@@ -843,13 +859,14 @@ export class Game {
       for (let j = i + 1; j < live.length; j++) {
         const a = live[i];
         const b = live[j];
-        if (a.high !== b.high) continue;
+        if (a.high !== b.high || (a.def.fixed && b.def.fixed)) continue;
         const ox = a.hw + b.hw - Math.abs(a.x - b.x);
         const oy = a.hh + b.hh - Math.abs(a.y - b.y);
         if (ox <= 0 || oy <= 0) continue;
-        const sx = ox < oy ? (ox / 2) * Math.sign(a.x - b.x || 1) : 0;
-        const sy = ox < oy ? 0 : (oy / 2) * Math.sign(a.y - b.y || 1);
+        const sx = ox < oy ? (ox / (a.def.fixed || b.def.fixed ? 1 : 2)) * Math.sign(a.x - b.x || 1) : 0;
+        const sy = ox < oy ? 0 : (oy / (a.def.fixed || b.def.fixed ? 1 : 2)) * Math.sign(a.y - b.y || 1);
         for (const [v, k] of [[a, 1], [b, -1]]) {
+          if (v.def.fixed) continue;
           if (v.airborne) {
             v.x += sx * k;
             v.y += sy * k;
@@ -1293,23 +1310,36 @@ export class Game {
     return true;
   }
 
-  _launcherTarget() {
+  _launcherSource() {
     const p = this.player;
-    const lock = p.cfg.launcherLock;
-    if (!lock || p.dead || p.vehicle || this.ended || p.weapon.id !== lock.weapon) return null;
-    const { x, y } = p.muzzle;
+    if (p.dead || this.ended || this.playerBrain) return null;
+    const v = p.vehicle;
+    if (v) {
+      if (!v.def.launcherLock) return null;
+      const gun = v.guns[0];
+      const cfg = this.config.classes?.roles?.engineer?.launcherLock;
+      return cfg ? { source: v, cfg, weapon: gun.w, muzzle: v.muzzleOf(gun), angle: v.turret } : null;
+    }
+    const cfg = p.cfg.launcherLock;
+    if (!cfg || p.weapon.id !== cfg.weapon) return null;
+    return { source: p, cfg, weapon: p.weapon, muzzle: p.muzzle, angle: p.angle };
+  }
+
+  _launcherTarget(launcher = this._launcherSource()) {
+    if (!launcher) return null;
+    const { cfg: lock, muzzle: { x, y }, angle, weapon } = launcher;
     if (this.map.blocksShotAt(x, y)) return null;
-    const aimX = Math.cos(p.angle);
-    const aimY = Math.sin(p.angle);
+    const aimX = Math.cos(angle);
+    const aimY = Math.sin(angle);
     const cone = Math.cos(lock.aimDeg * Math.PI / 180);
     const left = Math.round(this.camera.x);
     const top = Math.round(this.camera.y);
     const right = left + this.display.width;
     const bottom = top + this.display.height;
-    let bestDistance = p.weapon.maxRange;
+    let bestDistance = weapon.maxRange;
     let best = null;
     for (const v of this.vehicles) {
-      if (v.destroyed || !v.occupied || v.team === p.team) continue;
+      if (v.destroyed || !v.occupied || v.team === this.player.team) continue;
       if (v.x + v.hw < left || v.x - v.hw >= right || v.y + v.hh < top || v.y - v.hh >= bottom) continue;
       const dx = v.x - x;
       const dy = v.y - y;
@@ -1323,17 +1353,20 @@ export class Game {
   }
 
   _updateLauncherLock(dt) {
-    const p = this.player;
-    const target = p.ammo > 0 && !p.reload ? this._launcherTarget() : null;
+    const launcher = this._launcherSource();
+    const target = launcher?.source === this.player && (this.player.ammo <= 0 || this.player.reload)
+      ? null : this._launcherTarget(launcher);
     if (!target) {
       this.launcherLock = null;
       return;
     }
-    if (this.launcherLock?.target !== target) this.launcherLock = { target, time: 0, nextBeep: 0, locked: false };
+    const { source, cfg } = launcher;
+    if (this.launcherLock?.target !== target || this.launcherLock.source !== source) {
+      this.launcherLock = { target, source, cfg, time: 0, nextBeep: 0, locked: false };
+    }
     const state = this.launcherLock;
     if (state.locked) return;
     state.time += dt;
-    const cfg = p.cfg.launcherLock;
     if (state.time >= cfg.acquireTime - 1e-9) {
       state.locked = true;
       if (cfg.sound) this.audio.play(cfg.sound);
@@ -2088,8 +2121,12 @@ export class Game {
     const deg = typeof shooter.spreadDeg === 'function' ? shooter.spreadDeg() : w.spreadDeg || 0;
     const m = shooter.muzzle;
     const lock = this.launcherLock;
-    const target = shooter === this.player && lock?.locked && this._launcherTarget() === lock.target ? lock.target : null;
-    if (shooter === this.player) this.launcherLock = null;
+    const source = shooter === this.player ? shooter : shooter.fromVehicle;
+    const playerLauncher = source === this.player || (source?.def?.launcherLock && shooter.owner === this.player);
+    const launcher = playerLauncher ? this._launcherSource() : null;
+    const target = launcher && launcher.source === source && lock?.locked && lock.source === source
+      && this._launcherTarget(launcher) === lock.target ? lock.target : null;
+    if (playerLauncher) this.launcherLock = null;
     if (!shooter.fromVehicle?.airborne && this.map.blocksShotAt(m.x, m.y)) {
       this.explode(def, m.x, m.y, owner, null, 'rocket');
       return;
@@ -2097,7 +2134,7 @@ export class Game {
     const a = target ? Math.atan2(target.y - m.y, target.x - m.x)
       : shooter.angle + (Math.random() - 0.5) * (deg * Math.PI) / 180;
     const range = target ? w.maxRange : this._shotRange(shooter, w, m, Math.cos(a), Math.sin(a));
-    const guidance = target ? { target, turnRate: shooter.cfg.launcherLock.turnDegPerSecond * Math.PI / 180 } : null;
+    const guidance = target ? { target, turnRate: launcher.cfg.turnDegPerSecond * Math.PI / 180 } : null;
     this.rockets.spawn(def, m.x, m.y, a, range, shooter.team, owner, shooter.fromVehicle ?? null, guidance);
   }
 
@@ -2561,6 +2598,8 @@ export class Game {
       if (o.drawParts) {
         o.draw(ctx);
         this.lighting.drawRim(ctx, this.map, o.x, o.y, o.drawParts());
+      } else if (o.def?.fixed) {
+        o.draw(ctx, o.occupied ? this.teams[o.team]?.light : null);
       } else if (o.draw) o.draw(ctx);
       else this.ctf.drawFlag(ctx, o);
     }
@@ -2651,7 +2690,7 @@ export class Game {
         const g0 = v.guns[0];
         const g1 = v.guns[1];
         input.sticks.draw(ui, {
-          reload: { label: String(g0?.ammo ?? 0), progress: v.reloadProgress(0), alert: g0 && g0.ammo === 0 && !g0.reload },
+          reload: { label: v.def.fixed ? '∞' : String(g0?.ammo ?? 0), progress: v.reloadProgress(0), alert: g0 && g0.ammo === 0 && !g0.reload },
           grenade: g1
             ? { icon: 'rocket', badge: String(g1.ammo), progress: v.reloadProgress(1), disabled: !!g1.reload }
             : { icon: 'rocket', disabled: true },
@@ -2688,8 +2727,7 @@ export class Game {
   }
 
   _drawLauncherLock(ctx) {
-    const { target, time, locked } = this.launcherLock;
-    const cfg = this.player.cfg.launcherLock;
+    const { target, time, locked, cfg } = this.launcherLock;
     const progress = locked ? 1 : Math.min(1, time / cfg.acquireTime);
     const x = Math.round(target.x);
     const y = Math.round(target.y);

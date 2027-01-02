@@ -1,3 +1,5 @@
+import { fixedWeaponTarget } from './vehicle_ai.js';
+
 // IA dei soldati controllati dal computer (bot). Parametri in game.json -> "bots.ai".
 //
 // Ogni bot ha un BotBrain che a ogni tick produce gli stessi comandi del giocatore umano
@@ -430,7 +432,9 @@ export class BotBrain {
     this._weapons = game.weapons;
     // una granata vicina ha la precedenza su tutto: via dall'esplosione; poi un mezzo nemico (senza anticarro)
     if (this._grenadeDanger(dt, game)) this._goTo(this.evade.point, game);
-    else if (this._vehicleDanger(dt, game)) this._goTo(this.hide.point, game);
+    else if (!this.squad.groupOf(this)?.follow && this._fixedWeaponTick(game)) {
+      // Sale sulla postazione a portata.
+    } else if (this._vehicleDanger(dt, game)) this._goTo(this.hide.point, game);
     else if (this._weaponTick(dt, game)) {
       // sta andando a prendere un'arma (mira e fuoco continuano sotto)
     } else if (this._ammoTick(dt, game)) {
@@ -1166,6 +1170,22 @@ export class BotBrain {
     return true;
   }
 
+  _fixedWeaponTick(game) {
+    if (this.time < (this.fixedWeaponCheckAt ?? 0)) return false;
+    const u = this.unit;
+    this.fixedWeaponCheckAt = this.time + rand([2, 4]);
+    if (Math.random() >= 0.25) return false;
+    const post = game.vehicles.find((v) => v.def.fixed && !v.destroyed && !v.driver
+      && this.time >= (v.botUseAt ?? 0) && dist(v, u) <= v.enterReach
+      && (!v.def.launcherLock || u.weapon.projectile !== 'rocket')
+      && game.nav.los(u.x, u.y, v.x, v.y) && fixedWeaponTarget(v, u.team, game));
+    if (!post) return false;
+    this.fixedWeaponCheckAt = this.time + 30;
+    this.enterNow = post;
+    this._stop();
+    return true;
+  }
+
   /**
    * Indole da guidatore e niente bersaglio: va verso il mezzo libero più vicino (entro vehicles.search px, anche
    * nemico se vuoto) e ci sale (enterNow, letto da Game). true = il movimento di questo tick è per il mezzo.
@@ -1186,6 +1206,7 @@ export class BotBrain {
       if (this._capturing(game)) return false;
       let bestD = vc.search ?? 320;
       for (const v of game.vehicles) {
+        if (v.def.fixed) continue;
         if (v.destroyed || v.driver || !v.grounded) continue;
         const other = v.claimedBy;
         if (other && other !== this && !other.unit.dead && !other.unit.vehicle && other.vehicleGoal === v) continue;

@@ -1163,6 +1163,138 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await assertSane('dopo il rientro');
   });
 
+  it('Postazioni fisse: ingresso, arco, munizioni, danni e aggancio', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      g.setSoldierClass('assault');
+      T.start('wadi', { team: 'blue', allies: 0, enemies: 0 });
+      const p = g.player;
+      const posts = g.vehicles.filter((v) => v.def.fixed);
+      const lowCover = posts.length === 8 && posts.every((v) => {
+        const direction = Math.sign(Math.cos(v.angle));
+        const x = v.x + direction * 2 * g.map.size;
+        return g.map.isSolidAt(x, v.y) && !g.map.blocksShotAt(x, v.y)
+          && g._lineOfSight(v.x, v.y, x + direction * g.map.size, v.y);
+      });
+      const mg = posts.find((v) => v.def.id === 'fixed_mg');
+      const launcher = g.vehicles.find((v) => v.def.id === 'fixed_launcher');
+      const enter = (v) => { p.x = v.x; p.y = v.y; return g._enterVehicle(p, v); };
+      const entered = enter(mg);
+      const start = { x: mg.x, y: mg.y, angle: mg.angle };
+      const control = { aim: () => start.angle + 2, move: { x: 1, y: 1 }, firing: true, reload: true };
+      for (let i = 0; i < 10; i++) mg.update(0.25, g, control);
+      const arc = Math.abs(mg.turret - start.angle - Math.PI / 2) < 1e-8;
+      const fixed = mg.x === start.x && mg.y === start.y && mg.angle === start.angle;
+      const infinite = mg.guns[0].ammo === Infinity && !mg.guns[0].reload && g.bullets.length > 0;
+      const bullet = { x: mg.x, y: mg.y, team: 'red', damage: 30 };
+      g._hitVehicle(bullet, mg);
+      const bulletDamage = mg.health < mg.maxHealth && mg.health > 0;
+      const colors = [];
+      mg.draw({
+        save() {}, restore() {}, translate() {}, rotate() {},
+        fillRect() { colors.push(this.fillStyle); },
+      }, g.teams[p.team].light);
+      const teamColor = colors.includes(g.teams[p.team].light);
+      g._exitVehicle(p);
+      const exited = !p.vehicle;
+      const enteredLauncher = enter(launcher);
+      launcher.update(1, g, { aim: () => launcher.angle + Math.PI });
+      const rear = Math.cos(launcher.turret - launcher.angle) < -0.999;
+      launcher.update(1, g, { aim: () => 0 });
+      const enemy = g.vehicles.find((v) => v.team === 'red');
+      Object.assign(enemy, { x: launcher.x + 70, y: launcher.y, driver: {} });
+      g.camera.x = launcher.x - 20;
+      g.camera.y = launcher.y - 20;
+      g.map.blocksShotAt = () => false;
+      g._updateLauncherLock(3);
+      const locked = g.launcherLock?.locked === true;
+      g.fireVehicle(launcher, launcher.guns[0]);
+      const guided = g.rockets.list.at(-1)?.guidance?.target === enemy;
+      enemy.driver = null;
+
+      g.rockets.clear();
+      g.bullets.length = 0;
+      const rocket = g.rocketTypes.get('rpg');
+      const spawn = launcher.spawn;
+      let destructionExplosion = false;
+      const explode = g.explode.bind(g);
+      g.explode = (def, x, y, owner, excluded, cause) => {
+        if (excluded === launcher && cause === 'vehicle' && def.explosion) destructionExplosion = true;
+        return explode(def, x, y, owner, excluded, cause);
+      };
+      g.rockets.spawn(rocket, launcher.x + 30, launcher.y, Math.PI, 60, 'red', null);
+      for (let i = 0; i < 15; i++) g.update(1 / 60);
+      g.explode = explode;
+      const destroyed = launcher.destroyed && p.dead && !p.vehicle;
+      g._updateVehicles(launcher.def.respawn - spawn.timer - 1);
+      const waits = spawn.vehicle === launcher;
+      g._updateVehicles(1.1);
+      const respawned = spawn.vehicle !== launcher && spawn.vehicle.health === launcher.maxHealth
+        && spawn.vehicle.x === launcher.x && spawn.vehicle.y === launcher.y;
+      return { lowCover, entered, arc, fixed, infinite, bulletDamage, teamColor, exited, enteredLauncher, rear, locked,
+        guided, destroyed, destructionExplosion, waits, respawned };
+    })()`);
+    for (const [check, passed] of Object.entries(result)) assert.equal(passed, true, check);
+  });
+
+  it('Bot: uso occasionale delle postazioni fisse e ritorno a piedi', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      T.start('wadi', { team: 'blue', allies: 1, enemies: 1 });
+      const { unit: ally, brain } = g.bots.find((b) => b.unit.team === 'blue');
+      const enemy = g.bots.find((b) => b.unit.team === 'red').unit;
+      const mg = g.vehicles.find((v) => v.def.id === 'fixed_mg');
+      const launcher = g.vehicles.find((v) => v.def.id === 'fixed_launcher');
+      const redJeep = g.vehicles.find((v) => v.def.id === 'jeep' && v.team === 'red');
+      const originalRandom = Math.random;
+      const los = g.nav.los;
+      const screenFire = g.screenFire;
+      try {
+        Math.random = () => 0;
+        g.nav.los = () => true;
+        g.screenFire = (_brain, _shooter, _target, firing) => firing;
+        const check = () => {
+          brain.fixedWeaponCheckAt = 0;
+          brain.enterNow = null;
+          return brain._fixedWeaponTick(g);
+        };
+        ally.x = mg.x;
+        ally.y = mg.y;
+        Object.assign(enemy, { x: mg.x, y: mg.y + 250 });
+        const skipsWithoutEnemy = !check();
+        Object.assign(enemy, { x: mg.x + Math.cos(mg.angle) * 80, y: mg.y });
+        const takesMachineGun = check() && brain.enterNow === mg;
+        g._enterVehicle(ally, mg);
+        const cooldown = !brain._fixedWeaponTick(g) && mg.botUseAt > g.time;
+        for (let i = 0; i < 10 && ally.vehicle; i++) g._updateBotVehicle(ally, 1);
+        const leaves = !ally.vehicle;
+
+        Object.assign(ally, { x: launcher.x + 100, y: launcher.y });
+        Object.assign(redJeep, { x: launcher.x + 80, y: launcher.y, driver: enemy });
+        enemy.vehicle = redJeep;
+        const skipsDistantLauncher = !check();
+        Object.assign(ally, { x: launcher.x, y: launcher.y });
+        const weapon = ally.weapon;
+        ally.weapon = g.weapons.get('launcher');
+        const skipsWithLauncher = !check();
+        ally.weapon = weapon;
+        const takesLauncher = check() && brain.enterNow === launcher;
+        g._enterVehicle(ally, launcher);
+        for (let i = 0; i < 4; i++) g._updateBotVehicle(ally, 0.5);
+        const firesRocket = g.rockets.list.some((r) => r.owner === ally && r.vehicle === launcher);
+        return { skipsWithoutEnemy, takesMachineGun, cooldown, leaves, skipsDistantLauncher,
+          skipsWithLauncher, takesLauncher, firesRocket };
+      } finally {
+        Math.random = originalRandom;
+        g.nav.los = los;
+        g.screenFire = screenFire;
+      }
+    })()`);
+    for (const [check, passed] of Object.entries(result)) assert.equal(passed, true, check);
+  });
+
   it('Genio: aggancio di tre secondi con rombo, bip crescenti e razzi contro gli elicotteri', async () => {
     await openGame();
     const result = await ev(`(() => {

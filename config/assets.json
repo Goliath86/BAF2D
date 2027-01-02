@@ -636,6 +636,7 @@
         "tiles": {
           "concrete": "desertConcrete", "bunker_wall": "desertBunker", "wadi_bridge": "dryTimber",
           "desert_sandbags": "sandbagCloth", "desert_sandbags_vertical": "sandbagClothVertical",
+          "wadi_low_sandbags": "sandbagCloth", "wadi_low_sandbags_vertical": "sandbagClothVertical",
           "adobe": "adobe", "adobe2": "adobe", "plaster": "plaster", "plaster2": "plaster",
           "terracotta": "terracotta", "terracotta2": "terracotta",
           "rock": "sandstone", "rock2": "sandstone"
@@ -701,7 +702,9 @@
         { "id": 29, "name": "wadi_silt", "terrain": "rubble", "solid": false, "impact": "sand", "placeholder": { "style": "sand", "color": "#aa855e", "detail": "#98734d", "light": "#ba946c", "ripple": "#936e4b", "ripples": 3 } },
         { "id": 30, "name": "wadi_bridge", "solid": false, "impact": "wood", "placeholder": { "style": "planks", "color": "#8f7353", "alt": "#826549", "light": "#ad8a63", "dark": "#594733", "grain": "#75583e" } },
         { "id": 31, "name": "wadi_crater", "terrain": "rubble", "solid": false, "impact": "sand", "placeholder": { "style": "rubble", "base": "#8e6949", "baseDetail": "#775338", "colors": ["#75533c", "#9d734e", "#a97c4f"], "shadow": "#634331", "light": "#b88e60", "density": 0.4 } },
-        { "id": 32, "name": "desert_sandbags_vertical", "height": 0, "solid": true, "material": "sandbag", "destroysTo": "concrete", "impact": "sandbag", "placeholder": { "style": "field_sandbags", "vertical": true, "floor": "#a49b88", "colors": ["#af9262", "#bfa475", "#c9ad7e"], "light": "#e0c396", "dark": "#68543d", "seam": "#99794f" } }
+        { "id": 32, "name": "desert_sandbags_vertical", "height": 0, "solid": true, "material": "sandbag", "destroysTo": "concrete", "impact": "sandbag", "placeholder": { "style": "field_sandbags", "vertical": true, "floor": "#a49b88", "colors": ["#af9262", "#bfa475", "#c9ad7e"], "light": "#e0c396", "dark": "#68543d", "seam": "#99794f" } },
+        { "id": 33, "name": "wadi_low_sandbags", "height": 0, "solid": true, "shootThrough": true, "material": "sandbag", "destroysTo": "concrete", "impact": "sandbag", "placeholder": { "style": "field_sandbags", "floor": "#a49b88", "colors": ["#af9262", "#bfa475", "#c9ad7e"], "light": "#e0c396", "dark": "#68543d", "seam": "#99794f" } },
+        { "id": 34, "name": "wadi_low_sandbags_vertical", "height": 0, "solid": true, "shootThrough": true, "material": "sandbag", "destroysTo": "concrete", "impact": "sandbag", "placeholder": { "style": "field_sandbags", "vertical": true, "floor": "#a49b88", "colors": ["#af9262", "#bfa475", "#c9ad7e"], "light": "#e0c396", "dark": "#68543d", "seam": "#99794f" } }
       ]
     },
     "countryside": {

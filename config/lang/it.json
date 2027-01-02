@@ -355,6 +355,8 @@
     "general": { "name": "Generale", "short": "Gen." }
   },
   "vehicles": {
+    "fixedMg": "Mitragliatrice fissa",
+    "fixedLauncher": "Lanciarazzi fisso",
     "jeep": "Jeep",
     "tank": "Carro lanciarazzi",
     "helicopter": "Elicottero"

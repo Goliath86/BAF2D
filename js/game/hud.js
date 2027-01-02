@@ -1051,7 +1051,7 @@ export class Hud {
     for (const g of v.guns) {
       const empty = g.ammo === 0 && !g.reloading;
       const ammoColor = g.reloading ? wc.reloadColor || '#ffd36b' : empty ? wc.emptyColor || '#f43' : wc.ammoColor || '#ffd36b';
-      const txt = g.reloading ? this.i18n.t('hud.reloading') : `${g.ammo}/${g.magazine}`;
+      const txt = g.ammo === Infinity ? '∞' : g.reloading ? this.i18n.t('hud.reloading') : `${g.ammo}/${g.magazine}`;
       const w = this._textW(ui, u, txt, right, y, size, ammoColor, 'right');
       this._text(ui, u, g.name, right - w - 4, y, size, this.cfg.text || '#fff', 'right');
       y += size + 1;

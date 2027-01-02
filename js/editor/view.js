@@ -3,6 +3,7 @@
 // oggetti, griglia, simmetria, risultati del controllo e anteprima dello strumento.
 
 import { drawSprite } from '../engine/assets.js';
+import { drawFixedWeapon } from '../game/vehicles.js';
 
 export class MapView {
   /**
@@ -312,7 +313,9 @@ export class MapView {
         const vdef = this.env.vehicleTypes?.[o.type];
         const a = ((o.angleDeg ?? 0) * Math.PI) / 180;
         const body = sprite(vdef?.sprite, o.team);
-        if (body) {
+        if (vdef?.fixed) {
+          drawFixedWeapon(ctx, x, y, a, a, vdef.launcherLock);
+        } else if (body) {
           drawSprite(ctx, body, 0, x, y, a);
           const tur = sprite(vdef.turretSprite);
           if (tur) {

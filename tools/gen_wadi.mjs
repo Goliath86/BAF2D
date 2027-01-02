@@ -67,14 +67,14 @@ function bunker(x, y, w, h, axis) {
   }
 }
 
-function nest(x, y, side) {
+function nest(x, y, side, launcher = false) {
   ellipse(x, y, 2.8, 2.5, '+');
-  fill(x + 2 * side, y - 1, x + 2 * side, y + 1, 'v');
-  put(x, y - 2, 's');
-  put(x, y + 2, 's');
-  put(x + side, y - 2, 's');
-  put(x + side, y + 2, 's');
-  put(x, y, side > 0 ? 'n' : 'N');
+  fill(x + 2 * side, y - 1, x + 2 * side, y + 1, 'j');
+  put(x, y - 2, 'u');
+  put(x, y + 2, 'u');
+  put(x + side, y - 2, 'u');
+  put(x + side, y + 2, 'u');
+  put(x, y, launcher ? (side > 0 ? 'R' : 'P') : (side > 0 ? 'M' : 'Q'));
 }
 
 // Scarpata esterna e dorsali di arenaria. Il wadi curva tra i due lati della valle.
@@ -121,7 +121,7 @@ fill(9, 87, 9, 102, 's');
 fill(13, 106, 23, 106, 's');
 for (const [x, y] of [[12, 89], [12, 93], [12, 101], [23, 101]]) put(x, y, 't');
 nest(27, 90, 1);
-nest(29, 86, 1);
+nest(29, 86, 1, true);
 put(17, 103, 'H');
 put(18, 103, 'U');
 put(20, 95, 'V');
@@ -151,7 +151,7 @@ bunker(97, 60, 9, 8, 'north-south');
 fill(91, 49, 91, 53, 'b');
 fill(94, 63, 94, 68, 'b');
 nest(94, 55, -1);
-nest(77, 62, 1);
+nest(77, 62, 1, true);
 put(96, 57, 'C');
 put(101, 62, 'L');
 put(102, 52, 'a');
@@ -178,7 +178,7 @@ fill(152, 13, 161, 13, 's');
 fill(161, 13, 161, 20, 's');
 fill(143, 26, 148, 26, 's');
 nest(141, 26, -1);
-nest(135, 38, -1);
+nest(135, 38, -1, true);
 put(157, 17, 'H');
 put(156, 17, 'Z');
 put(151, 22, 'Y');
@@ -196,7 +196,7 @@ ellipse(60, 101, 7, 3, '~', '.:');
 room(54, 89, 8, 6, 'h', '+', 'north-south');
 room(62, 96, 7, 6, 'w', 'f', 'east-west');
 fill(68, 96, 68, 98, 'f');
-nest(66, 89, 1);
+nest(66, 89, 1, true);
 put(56, 96, 'G');
 put(59, 93, 'a');
 for (const [x, y] of [[52, 102], [56, 105], [61, 106], [66, 104], [68, 101], [57, 99]]) put(x, y, 'p', '.:');
@@ -237,13 +237,13 @@ const legend = {
   'b': 'bunker_wall',
   's': 'desert_sandbags',
   'v': 'desert_sandbags_vertical',
+  'u': 'wadi_low_sandbags',
+  'j': 'wadi_low_sandbags_vertical',
   'c': 'crate',
   'p': { tile: 'palm_base', prop: 'palm' },
   'o': { tile: sandTiles, prop: 'bush_dry' },
   'k': { tile: sandTiles, prop: 'stone_grey' },
   't': { tile: 'concrete', prop: 'wadi_field_tent' },
-  'n': { tile: 'concrete', prop: 'wadi_gun_nest' },
-  'N': { tile: 'concrete', prop: 'wadi_gun_nest_west' },
   'd': { tile: 'bunker_wall', prop: 'wadi_dome' },
   'i': { tile: 'bunker_wall', prop: 'wadi_antenna' },
   'r': 'wadi_crater',
@@ -253,6 +253,10 @@ const legend = {
   'g': { tile: 'concrete', pickup: 'grenades' },
   '1': { tile: 'concrete', spawn: 'blue' },
   '2': { tile: 'concrete', spawn: 'red' },
+  'M': { tile: 'concrete', vehicle: 'fixed_mg', angleDeg: 0 },
+  'R': { tile: 'concrete', vehicle: 'fixed_launcher', angleDeg: 0 },
+  'Q': { tile: 'concrete', vehicle: 'fixed_mg', angleDeg: 180 },
+  'P': { tile: 'concrete', vehicle: 'fixed_launcher', angleDeg: 180 },
   'J': { tile: 'concrete', vehicle: 'jeep', team: 'blue', angleDeg: -30 },
   'V': { tile: 'concrete', vehicle: 'tank', team: 'blue', angleDeg: -30 },
   'H': { tile: 'concrete', prop: 'wadi_helipad' },

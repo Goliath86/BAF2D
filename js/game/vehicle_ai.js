@@ -26,6 +26,30 @@ function angleDiff(a, b) {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const DEG = Math.PI / 180;
 
+export function fixedWeaponTarget(v, team, game) {
+  const w = v.guns[0].w;
+  const rocket = w.projectile === 'rocket';
+  const arc = (v.def.aimHalfArcDeg ?? 180) * DEG;
+  let range = rocket ? w.maxRange : Math.min(w.maxRange, 150);
+  let target = null;
+  const consider = (enemy) => {
+    if (enemy.dead || enemy.team === team) return;
+    const d = dist(v, enemy);
+    if (d >= range || (rocket && d < (w.minSafeRange ?? 60))) return;
+    if (Math.abs(angleDiff(Math.atan2(enemy.y - v.y, enemy.x - v.x), v.angle)) > arc) return;
+    if (!game.nav.los(v.x, v.y, enemy.x, enemy.y)) return;
+    target = enemy;
+    range = d;
+  };
+  if (!rocket) {
+    for (const enemy of game.units) if (!enemy.vehicle) consider(enemy);
+  }
+  for (const enemy of game.vehicles) {
+    if (enemy !== v && enemy.occupied && (rocket || enemy.def.bulletFactor > 0)) consider(enemy);
+  }
+  return target;
+}
+
 export class VehicleBrain {
   constructor(vehicle, unit, squad, cfg = {}) {
     this.v = vehicle;
@@ -63,6 +87,7 @@ export class VehicleBrain {
     this.time += dt;
     this.repath -= dt;
     this.rocketTimer -= dt;
+    if (v.def.fixed) return this._thinkFixed(dt, game);
     this._perceive(game);
     this._contestStall(dt, game);
 
@@ -130,6 +155,26 @@ export class VehicleBrain {
   }
 
   /** Può danneggiare il mezzo o: con i razzi, o con la mitragliatrice se la sua corazza lascia passare i colpi. */
+  _thinkFixed(dt, game) {
+    const v = this.v;
+    const target = fixedWeaponTarget(v, this.unit.team, game);
+    if (target !== this.target) {
+      this.reactAt = this.time + (v.def.launcherLock ? 1 : 0.3);
+      this.target = target;
+    }
+    if (target) this.fixedLastTargetAt = this.time;
+    const exit = this.time >= 8 || this.time - (this.fixedLastTargetAt ?? 0) >= 2;
+    if (!target || exit) return { aim: () => null, firing: false, exit };
+    const angle = Math.atan2(target.y - v.y, target.x - v.x);
+    v.aimDistance = dist(v, target);
+    let firing = this.time >= this.reactAt
+      && Math.abs(angleDiff(angle, v.turret)) <= (this.cfg.fireConeDeg ?? 6) * DEG;
+    firing = firing && (v.def.launcherLock ? this.rocketTimer <= 0 : this._burst(dt, game));
+    if (game.screenFire) firing = game.screenFire(this, v, target, firing) && firing;
+    if (firing && v.def.launcherLock) this.rocketTimer = rand(this.cfg.rocketInterval, 1);
+    return { aim: () => angle, firing };
+  }
+
   _canHurt(o) {
     return this.hasRockets || (o.def.bulletFactor ?? 0) > 0;
   }

@@ -355,6 +355,8 @@
     "general": { "name": "General", "short": "GEN" }
   },
   "vehicles": {
+    "fixedMg": "Mounted machine gun",
+    "fixedLauncher": "Mounted rocket launcher",
     "jeep": "Jeep",
     "tank": "Rocket tank",
     "helicopter": "Helicopter"

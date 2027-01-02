@@ -65,6 +65,38 @@ function silhouette(sprite, frame) {
   return c;
 }
 
+export function drawFixedWeapon(ctx, x, y, baseAngle, aim, launcher, teamColor = null) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.rotate(baseAngle);
+  ctx.fillStyle = '#36362e';
+  ctx.fillRect(-6, -6, 12, 12);
+  ctx.fillStyle = '#777664';
+  ctx.fillRect(-5, -5, 10, 9);
+  ctx.fillStyle = '#b1a27f';
+  ctx.fillRect(4, -2, 2, 4);
+  if (teamColor) {
+    ctx.fillStyle = teamColor;
+    ctx.fillRect(-5, -5, 3, 3);
+    ctx.fillRect(-5, 2, 3, 3);
+    ctx.fillRect(3, -5, 3, 3);
+    ctx.fillRect(3, 2, 3, 3);
+  }
+  ctx.rotate(aim - baseAngle);
+  ctx.fillStyle = '#232622';
+  ctx.fillRect(-5, -3, 10, 6);
+  if (launcher) {
+    ctx.fillRect(-6, -3, 17, 6);
+    ctx.fillStyle = '#697346';
+    ctx.fillRect(-5, -2, 14, 3);
+  } else {
+    ctx.fillRect(2, -1, 10, 2);
+    ctx.fillStyle = '#8b7845';
+    ctx.fillRect(-2, 2, 5, 3);
+  }
+  ctx.restore();
+}
+
 export class Vehicle {
   /** spawn = punto della mappa da cui viene (per il rientro), team = squadra iniziale (null = neutro). */
   constructor(def, x, y, angle, team, assets, weapons, spawn = null) {
@@ -112,7 +144,7 @@ export class Vehicle {
     this._wreckFlames = null;
     this.guns = (def.weapons || []).map((id) => {
       const w = weapons.get(id);
-      return { w, ammo: w.magazine, cooldown: 0, reload: null, side: 1 };
+      return { w, ammo: def.fixed ? Infinity : w.magazine, cooldown: 0, reload: null, side: 1 };
     });
   }
 
@@ -350,6 +382,16 @@ export class Vehicle {
   update(dt, game, ctrl) {
     this.time += dt;
     const d = this.def;
+    if (d.fixed) {
+      if (this.destroyed) {
+        this.removed = true;
+        return;
+      }
+      if (!ctrl) return;
+      this._aimTurret(dt, ctrl.aim(this));
+      this._weapons(dt, game, ctrl);
+      return;
+    }
     this._burn(dt, game);
     if (d.flying) {
       this._fly(dt, game, ctrl);
@@ -372,11 +414,7 @@ export class Vehicle {
       this.idle = 0;
       this._drive(dt, ctrl);
       this._move(dt, game.map, game);
-      const aim = ctrl.aim(this);
-      if (aim !== null && aim !== undefined) {
-        const maxTurn = (d.turretTurnRate ?? 4) * dt;
-        this.turret += Math.max(-maxTurn, Math.min(maxTurn, angleDiff(aim, this.turret)));
-      }
+      this._aimTurret(dt, ctrl.aim(this));
       this._weapons(dt, game, ctrl);
     }
     // danneggiato: fumo dal motore
@@ -574,6 +612,20 @@ export class Vehicle {
     return any;
   }
 
+  _aimTurret(dt, aim) {
+    if (aim == null) return;
+    const maxTurn = (this.def.turretTurnRate ?? 4) * dt;
+    if (this.def.aimHalfArcDeg != null) {
+      const arc = this.def.aimHalfArcDeg * DEG;
+      const offset = angleDiff(aim, this.angle);
+      const target = Math.max(-arc, Math.min(arc, offset));
+      const current = angleDiff(this.turret, this.angle);
+      this.turret = this.angle + current + Math.max(-maxTurn, Math.min(maxTurn, target - current));
+      return;
+    }
+    this.turret += Math.max(-maxTurn, Math.min(maxTurn, angleDiff(aim, this.turret)));
+  }
+
   _weapons(dt, game, ctrl) {
     this.guns.forEach((g, i) => {
       const w = g.w;
@@ -590,7 +642,7 @@ export class Vehicle {
         g.reload = { time: 0, duration: w.reloadTime ?? 2 };
         if (w.reloadSound) game.audio.play(w.reloadSound, this);
       };
-      if (ctrl.reload && g.ammo < w.magazine) {
+      if (!this.def.fixed && ctrl.reload && g.ammo < w.magazine) {
         startReload();
         return;
       }
@@ -601,7 +653,7 @@ export class Vehicle {
       const pressed = i === 0 ? ctrl.firing : !!ctrl.secondary;
       if (!pressed || g.cooldown > 0) return;
       g.cooldown = 1 / (w.fireRate || 8);
-      g.ammo--;
+      if (!this.def.fixed) g.ammo--;
       game.fireVehicle(this, g);
       g.side = -g.side;
     });
@@ -677,8 +729,12 @@ export class Vehicle {
    * Disegno: ombra (se il mezzo è a terra: in volo la disegna Game sotto i soldati), scafo (cingoli animati /
    * carcassa), torretta, rotore (pale; disco sfocato quando gira veloce).
    */
-  draw(ctx) {
+  draw(ctx, teamColor = null) {
     const d = this.def;
+    if (d.fixed) {
+      if (!this.destroyed) drawFixedWeapon(ctx, this.x, this.y, this.angle, this.turret, d.launcherLock, teamColor);
+      return;
+    }
     const body = this.assets.sprite(d.sprite, this.destroyed ? null : this.team);
     const frame = this._frame();
     if (!this.high) this.drawShadow(ctx);

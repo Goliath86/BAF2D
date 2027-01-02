@@ -55,6 +55,32 @@
   },
 
   "vehicles": {
+    "fixed_mg": {
+      "name": "vehicles.fixedMg",
+      "fixed": true,
+      "health": 220,
+      "bulletFactor": 0.65,
+      "respawn": 25,
+      "aimHalfArcDeg": 90,
+      "hitbox": [12, 12],
+      "enterRadius": 16,
+      "turretTurnRate": 8,
+      "muzzles": { "vehicle_mg": 12 },
+      "weapons": ["vehicle_mg"]
+    },
+    "fixed_launcher": {
+      "name": "vehicles.fixedLauncher",
+      "fixed": true,
+      "health": 220,
+      "bulletFactor": 0.65,
+      "respawn": 25,
+      "launcherLock": true,
+      "hitbox": [12, 12],
+      "enterRadius": 16,
+      "turretTurnRate": 6,
+      "muzzles": { "launcher": 12 },
+      "weapons": ["launcher"]
+    },
     "jeep": {
       "name": "vehicles.jeep",
       "sprite": "jeep",
