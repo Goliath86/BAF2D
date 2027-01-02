@@ -20,6 +20,7 @@ import { keyName } from '../engine/input.js';
 import { UnitLighting } from '../engine/lighting.js';
 import { Lights } from './lights.js';
 import { Atmosphere } from './atmosphere.js';
+import { SurfaceMaterials } from './materials.js';
 import { Water } from './water.js';
 import { GroundMarks } from './marks.js';
 import { Training } from './training.js';
@@ -87,6 +88,7 @@ export class Game {
     this.effects.lights = this.lights;
     // correzione di colore per mappa e meteo, vignettatura, grana (game.json -> atmosphere)
     this.atmosphere = new Atmosphere(config.atmosphere);
+    this.surfaceMaterials = new SurfaceMaterials(config.atmosphere?.materials);
     this.ambience = null; // suono continuo del meteo (pioggia): { name, handle }
     // segni di battaglia che restano: crateri, tracce dei mezzi, bossoli fermi
     this.marks = new GroundMarks();
@@ -167,6 +169,7 @@ export class Game {
    */
   setup({ level, team, allies = 0, enemies = 4, tickets = null, timeLimit = null, timeOfDay = null, weather = null, difficulty = null, training = null, attract = false }) {
     this.level = level;
+    this.setArtStyle(this.artStyle);
     // training = config/training.json: addestramento sul suo livello (esercizi, sagome, niente bot)
     this.trainingCfg = training;
     this.setDifficulty(difficulty);
@@ -2513,14 +2516,15 @@ export class Game {
       sx = Math.round((Math.random() * 2 - 1) * a);
       sy = Math.round((Math.random() * 2 - 1) * a);
     }
-    const cx = Math.round(this.camera.x) + sx;
-    const cy = Math.round(this.camera.y) + sy;
+    const cx = (display.illustrated ? this.camera.x : Math.round(this.camera.x)) + sx;
+    const cy = (display.illustrated ? this.camera.y : Math.round(this.camera.y)) + sy;
     ctx.save();
     ctx.translate(-cx, -cy);
 
     this.map.draw(ctx, cx, cy, W, H);
     const view = { x: cx, y: cy, w: W, h: H };
     this._view = view; // anche per l'HUD (minimappa, bordo schermo, numeri dei danni)
+    if (display.illustrated) this.surfaceMaterials.draw(ctx, this.map, view);
     this.water?.draw(ctx, view, this.lights.clock);
     this.weather.drawPuddles(ctx, view, this.lights.clock); // pozzanghere della pioggia
     this.marks.drawPending(ctx); // tracce e bossoli non ancora scritti nella mappa
@@ -2541,6 +2545,12 @@ export class Game {
     // pennoni e soldati ordinati per y: chi sta più in alto sullo schermo è "dietro"
     // (a parità di y prima il pennone; sort stabile)
     // carcasse dei mezzi a terra, sotto tutto il resto
+    if (display.illustrated) {
+      for (const v of this.vehicles) {
+        if (v.high || v.x < cx - 40 || v.y < cy - 40 || v.x > cx + W + 40 || v.y > cy + H + 40) continue;
+        this.lighting.drawContact(ctx, v.x, v.y, v.hw + 10, v.hh + 4, v.angle);
+      }
+    }
     for (const v of this.vehicles) if (v.destroyed && !v.high) v.draw(ctx);
     const liveVehicles = this.vehicles.filter((v) => !v.destroyed && !v.high);
     const soldiers = this.units.filter((u) => !u.dead && !u.vehicle);
@@ -2662,6 +2672,12 @@ export class Game {
       }
     }
     if (this.debug) this._drawDebug(ui);
+  }
+
+  setArtStyle(value = this.config.display?.art?.default) {
+    this.artStyle = value === 'illustrated' || value === 'pixel' ? value : 'level';
+    this.display.setIllustrated(this.artStyle === 'illustrated'
+      || (this.artStyle === 'level' && this.level?.art === 'illustrated'));
   }
 
   _touchClassAbility(p) {

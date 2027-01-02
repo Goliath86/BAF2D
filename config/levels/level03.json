@@ -4,6 +4,8 @@
   "fill": "rock",
   "weather": "desert_wind",
   "background": "#3a2a1c",
+  "art": "illustrated",
+  "briefingFocus": "B",
   "legend": {
     "1": {"tile": ["sand", "sand2", "sand3", "sand4"], "variantWeights": [6,4,2,1], "spawn": "blue"},
     "2": {"tile": ["sand", "sand2", "sand3", "sand4"], "variantWeights": [6,4,2,1], "spawn": "red"},

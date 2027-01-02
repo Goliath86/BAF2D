@@ -4,6 +4,8 @@
 // del canvas a bassa risoluzione sgrana i dettagli in "rumore".
 // Gli angoli sono a passi (cfg.steps, default 96 = 3,75°); i frame ruotati restano in una cache LRU.
 
+import { drawSprite } from './assets.js';
+
 const cfg = { steps: 96, cacheSize: 3000 };
 const cache = new Map(); // chiave -> { canvas, mask, o } (ordine di inserimento = uso più recente in fondo)
 let nextId = 1;
@@ -136,6 +138,10 @@ function maskOf(e, color) {
  * Come drawSprite, con la rotazione di qualità. mask = sagoma invece dello sprite: true = nera, oppure il colore.
  */
 export function drawRotated(ctx, sprite, frame, x, y, angle = 0, mask = false) {
+  if (ctx.illustrated && !mask) {
+    drawSprite(ctx, sprite, frame, x, y, angle);
+    return;
+  }
   const e = rotated(sprite, frame, angle);
   const img = mask ? maskOf(e, mask === true ? '#000' : mask) : e.canvas;
   ctx.drawImage(img, Math.round(x) - e.o, Math.round(y) - e.o);

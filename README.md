@@ -91,6 +91,9 @@ in alto a destra l'arma in uso (nome tradotto, icona), i colpi (`12/30` e tacche
 **Wadi al-Sahl** è una valle desertica asimmetrica di 173 × 117 tile. Tre ponti collegano il campo
 blu a sud-ovest al presidio rosso a nord-est. Le sette bandiere comprendono il fortino centrale,
 il quartiere vecchio, il deposito, il posto radio e la stazione di pompaggio.
+Le mappe selezionabili usano lo stile **2D illustrato** in partita e nel briefing. Da
+**Opzioni → Stile grafico** puoi passare alla pixel art. Gli ambienti desertici usano sabbia,
+arenaria e intonaco. Gli ambienti rurali hanno materiali per solchi, fogliame, mattoni e pietra.
 
 ## Editor di mappe
 
@@ -143,7 +146,7 @@ Sulla mappa ci sono delle bandiere: un pennone con un drappo che parte da terra.
 
 - `config/vehicles.json`: **jeep** (veloce, mitragliatrice) e **carro lanciarazzi** (lento, mitragliatrice + 4 razzi).
   Punti di comparsa nella legend del livello (`{ "tile", "vehicle": "jeep", "team": "blue", "angleDeg": 0 }`):
-  Villaggio nel deserto (jeep e carro per base + 2 jeep neutrali) e Crocevia (una jeep per base).
+  Villaggio nel deserto (jeep e carro per base + 2 jeep neutrali).
 - **Corazza**: i proiettili non fanno danni (scintille); granate ridotte (`vehicleFactor`), razzi pieni
   (`directDamage` + esplosione). Distrutto: esplode, muore chi è a bordo, carcassa fumante, ricompare dopo `respawn` s.
   Un mezzo in corsa investe i nemici (`runover`).

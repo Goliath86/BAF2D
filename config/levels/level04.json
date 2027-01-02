@@ -4,6 +4,8 @@
   "fill": "woods",
   "weather": "country_breeze",
   "background": "#1e2e16",
+  "art": "illustrated",
+  "briefingFocus": "C",
   "legend": {
     "1": {"tile": ["grass", "grass2", "grass3", "grass4"], "variantWeights": [6,4,2,2], "spawn": "blue"},
     "2": {"tile": ["grass", "grass2", "grass3", "grass4"], "variantWeights": [6,4,2,2], "spawn": "red"},

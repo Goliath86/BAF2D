@@ -11,6 +11,8 @@ export class Display {
     this.uiCtx = uiCanvas.getContext('2d');
 
     this.targetHeight = cfg.targetHeight ?? 216;
+    this.illustratedScale = cfg.art?.scale ?? 2;
+    this.illustrated = false;
     // densità massima del canvas "ui" (HUD, stick): sui telefoni a 3x un canvas a piena risoluzione da
     // cancellare e ridisegnare a ogni fotogramma costa molto più di quanto si veda (display.uiMaxDpr)
     this.uiMaxDpr = cfg.uiMaxDpr ?? 2;
@@ -62,8 +64,9 @@ export class Display {
     this.height = Math.ceil(physH / scale);
     this.cssPerPixel = scale / dpr;
 
-    this.canvas.width = this.width;
-    this.canvas.height = this.height;
+    const density = this.illustrated ? Math.max(1, Math.min(this.illustratedScale, Math.floor(scale))) : 1;
+    this.canvas.width = this.width * density;
+    this.canvas.height = this.height * density;
     this.canvas.style.width = `${this.width * this.cssPerPixel}px`;
     this.canvas.style.height = `${this.height * this.cssPerPixel}px`;
 
@@ -81,7 +84,9 @@ export class Display {
     this.ui.style.height = `${cssH}px`;
 
     // Cambiare width/height resetta lo stato del contesto
-    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.setTransform(density, 0, 0, density, 0, 0);
+    this.ctx.illustrated = this.illustrated;
+    this.ctx.imageSmoothingEnabled = this.illustrated;
     this.uiCtx.setTransform(uiDpr, 0, 0, uiDpr, 0, 0);
     this.uiCtx.imageSmoothingEnabled = false;
   }
@@ -97,6 +102,13 @@ export class Display {
   setFocusZoom(factor) {
     if (factor === this.focusZoom) return;
     this.focusZoom = factor;
+    this.resize();
+  }
+
+  setIllustrated(on) {
+    if (this.illustrated === on) return;
+    this.illustrated = on;
+    this.canvas.classList.toggle('illustrated', on);
     this.resize();
   }
 

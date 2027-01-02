@@ -5,6 +5,7 @@
 import { TileMap } from './engine/tilemap.js';
 import { Props } from './game/props.js';
 import { Atmosphere } from './game/atmosphere.js';
+import { SurfaceMaterials } from './game/materials.js';
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -17,22 +18,28 @@ function makeCanvas(w, h) {
  * Mappa intera a grandezza naturale (px di gioco) con decorazioni e correzione di colore.
  * Da una partita (map, props, atmosphere già pronti) oppure da un livello (opts = { assets, config }).
  */
-export function mapPicture({ level, map, props, grade, assets, config }) {
+export function mapPicture({ level, map, props, grade, assets, config, illustrated = false, region, density = illustrated ? 2 : 1 }) {
   if (!map) map = new TileMap(level, assets.tileset(level.tileset));
-  const c = makeCanvas(map.pixelWidth, map.pixelHeight);
+  const view = region ?? { x: 0, y: 0, w: map.pixelWidth, h: map.pixelHeight };
+  const c = makeCanvas(view.w * density, view.h * density);
   const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.drawImage(map.canvas, 0, 0);
+  g.illustrated = illustrated;
+  g.imageSmoothingEnabled = illustrated;
+  g.scale(density, density);
+  g.save();
+  g.translate(-view.x, -view.y);
+  map.draw(g, view.x, view.y, view.w, view.h);
+  if (illustrated) new SurfaceMaterials(config?.atmosphere?.materials).draw(g, map, view);
   if (!props && assets) {
     props = new Props(config?.props, assets);
     props.reset(map);
   }
-  const view = { x: 0, y: 0, w: c.width, h: c.height };
   props?.drawGround(g, view, null);
   props?.drawOverhead(g, view, null);
+  g.restore();
   const atm = new Atmosphere(config?.atmosphere || {});
   atm.setGrade(grade ?? atm.gradeFor(level, null));
-  atm.drawGrade(g, c.width, c.height);
+  atm.drawGrade(g, view.w, view.h);
   return { canvas: c, map };
 }
 

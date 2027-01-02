@@ -6,6 +6,8 @@
   "weather": "desert_wind",
   "background": "#60422c",
   "asymmetric": true,
+  "art": "illustrated",
+  "briefingFocus": "C",
   "legend": {
     "1": {"tile": "concrete", "spawn": "blue"},
     "2": {"tile": "concrete", "spawn": "red"},

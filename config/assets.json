@@ -604,6 +604,7 @@
     "base": {
       "src": null,
       "tileSize": 16,
+      "illustration": { "tiles": { "floor": "baseConcrete", "floor_alt": "baseConcrete", "wall": "baseWall" } },
       "shadow": { "color": "#05060a", "alpha": 0.35, "dx": 2, "dy": 3 },
       "autoProps": [
         { "type": "lamp", "on": ["floor"], "near": ["wall"], "chance": 0.06, "spacing": 1, "sameSpacing": 5, "clear": 1 },
@@ -631,6 +632,16 @@
     "desert": {
       "src": null,
       "tileSize": 16,
+      "illustration": {
+        "tiles": {
+          "concrete": "desertConcrete", "bunker_wall": "desertBunker", "wadi_bridge": "dryTimber",
+          "desert_sandbags": "sandbagCloth", "desert_sandbags_vertical": "sandbagClothVertical",
+          "adobe": "adobe", "adobe2": "adobe", "plaster": "plaster", "plaster2": "plaster",
+          "terracotta": "terracotta", "terracotta2": "terracotta",
+          "rock": "sandstone", "rock2": "sandstone"
+        },
+        "terrains": { "sand": "dune", "road": "dustRoad", "water": "river" }
+      },
       "shadow": { "color": "#4a2a10", "alpha": 0.3, "dx": 3, "dy": 4 },
       "water": { "tiles": ["water"], "glint": "#eaf8ff", "ripple": "#8cc8e4", "glints": 1, "ripples": 2, "speed": 1, "margin": 5 },
       "autoProps": [
@@ -696,6 +707,16 @@
     "countryside": {
       "src": null,
       "tileSize": 16,
+      "illustration": {
+        "tiles": {
+          "planks": "weatheredTimber", "duckboard": "weatheredTimber", "sandbags": "sandbagCloth", "sandbags2": "sandbagCloth",
+          "stonewall": "riverStone", "brick": "farmBrick", "woods": "canopy", "woods2": "canopy", "hedge": "hedgerow", "hedge2": "hedgerow"
+        },
+        "terrains": {
+          "grass": "meadow", "dirt": "countrySoil", "water": "river",
+          "field": "dryFurrows", "field_green": "greenFurrows", "trench": "trenchEarth"
+        }
+      },
       "shadow": { "color": "#0e1a08", "alpha": 0.32, "dx": 3, "dy": 4 },
       "water": { "tiles": ["water"], "glint": "#e0f0f0", "ripple": "#7aa8b4", "glints": 1, "ripples": 2, "speed": 0.8, "margin": 5 },
       "autoProps": [

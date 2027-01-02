@@ -11,6 +11,14 @@ import { ROOT, findChrome, launch } from './lib/browser.mjs';
 import { PAGE_HELPERS } from './lib/helpers.mjs';
 
 const game = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/game.json'), 'utf8'));
+const testLevels = [
+  ['arena', 'level01.json'],
+  ['crossroads', 'level02.json'],
+].map(([id, name]) => ({
+  id,
+  file: `config/levels/${name}`,
+  data: JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'levels', name), 'utf8')),
+}));
 const OUT = path.join(ROOT, 'tests', 'output');
 const chrome = findChrome();
 
@@ -28,6 +36,8 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
   async function openGame(query = 'lang=en') {
     await page.open(`${ctx.base}/index.html?${query}`, `window.BAF2D_MENU && window.BAF2D_MENU.mode === 'menu'`);
     await ev(PAGE_HELPERS);
+    // Le mappe di prova vengono aggiunte dopo la costruzione del menu, solo per T.start.
+    await ev(`BAF2D_MENU.levels.push(...${JSON.stringify(testLevels)})`);
   }
 
   /** Coordinate CSS (per il mouse) del punto del mondo (x, y), con la camera attuale. */
@@ -66,6 +76,8 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await openGame();
     const text = await ev('document.body.innerText');
     assert.ok(text.includes(game.version), `versione ${game.version} non visibile nel menu`);
+    const selectable = await ev("Array.from(document.querySelectorAll('.map-card[data-level]'), card => card.dataset.level)");
+    assert.deepEqual(selectable, ['desert', 'countryside', 'valley', 'wetlands', 'wadi']);
     // la scena o la partita dimostrativa dietro al menu gira per un po' senza errori
     await new Promise((r) => setTimeout(r, 1500));
     await page.screenshot(path.join(OUT, 'menu.png'));
@@ -117,10 +129,31 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
       BAF2D_MENU.settings.set('soldierClass', BAF2D.config.classes.default)`);
   });
 
+  it('briefing di Wadi: sfondo illustrato ritagliato sul percorso della camera', async () => {
+    await openGame();
+    await ev(`BAF2D_MENU.choice.level = 'wadi'; BAF2D_MENU.launch();`);
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline && !(await ev('BAF2D_MENU.briefing?.ready'))) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert.ok(await ev('BAF2D_MENU.briefing?.ready'), 'briefing di Wadi non pronto');
+    const result = await ev(`(() => {
+      const cv = document.getElementById('briefing-map');
+      return {
+        illustrated: cv.parentElement.classList.contains('illustrated') && getComputedStyle(cv).imageRendering === 'auto',
+        cropped: cv.width < BAF2D.map.pixelWidth * 2 && cv.height < BAF2D.map.pixelHeight * 2,
+        enoughDetail: cv.width >= cv.parentElement.clientWidth && cv.height >= cv.parentElement.clientHeight,
+      };
+    })()`);
+    assert.deepEqual(result, { illustrated: true, cropped: true, enoughDetail: true });
+    await page.screenshot(path.join(OUT, 'briefing-wadi.png'));
+  });
+
   for (const lvl of game.levels) {
     it(`${lvl.id}: 90 s di partita con 7 bot senza stati impossibili`, async () => {
       await openGame();
-      const s0 = await T(`start('${lvl.id}', { allies: 3, enemies: 4 })`);
+      const seed = lvl.id === 'wadi' ? 20261112 : null;
+      const s0 = await T(`start('${lvl.id}', { allies: 3, enemies: 4 }, ${seed})`);
       assert.equal(s0.bots, 7);
       await T('autopilot()'); // anche il giocatore gioca (la sua squadra lo segue)
       const start = await ev('BAF2D.bots.map((b) => [b.unit.x, b.unit.y])');
@@ -141,6 +174,7 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
       const flagsChanged = await ev('window._flagsChanged');
       const s = await T('state()');
       await shot(`match-${lvl.id}`);
+      assert.ok(await ev('BAF2D.display.illustrated && BAF2D.surfaceMaterials.chunks.size > 0'), 'mappa priva dei materiali illustrati');
       assert.ok(flagsChanged, `nessuna bandiera ha cambiato padrone in 90 s (${JSON.stringify(s0.owners)})`);
       assert.ok(s.kills > 0, 'nessuna uccisione in 90 s');
       assert.ok(Object.entries(s.tickets).some(([t, n]) => n < s0.tickets[t]), 'i ticket non sono scesi');
@@ -592,7 +626,7 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
 
   it('luci: notte più buia del giorno, lampi delle esplosioni, fuochi che si spengono', async () => {
     await openGame();
-    const lum = `(() => { const g = BAF2D; g.render(); const d = g.display.ctx.getImageData(0, 0, g.display.width, g.display.height).data;
+    const lum = `(() => { const g = BAF2D; g.render(); const c = g.display.canvas; const d = g.display.ctx.getImageData(0, 0, c.width, c.height).data;
       let t = 0; for (let i = 0; i < d.length; i += 16) t += d[i] + d[i + 1] + d[i + 2]; return t / (d.length / 16); })()`;
     await T(`start('countryside', { allies: 0, enemies: 0, timeOfDay: 0 })`);
     await T('step(0.2)');
@@ -622,9 +656,9 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     const W = game.menu.weathers;
     const times = [...Object.keys(game.lights.times), ...Object.keys(game.lights.cycles)];
     // luminosità media di un rettangolo del canvas di gioco (frazioni della visuale)
-    const lum = (x0, y0, x1, y1) => ev(`(() => { const g = BAF2D; g.render(); const c = g.display;
+    const lum = (x0, y0, x1, y1) => ev(`(() => { const g = BAF2D; g.render(); const c = g.display.canvas;
       const x = Math.floor(${x0} * c.width), y = Math.floor(${y0} * c.height), w = Math.max(1, Math.floor((${x1} - ${x0}) * c.width)), h = Math.max(1, Math.floor((${y1} - ${y0}) * c.height));
-      const d = c.ctx.getImageData(x, y, w, h).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += d[i] + d[i + 1] + d[i + 2]; return t / (d.length / 4); })()`);
+      const d = g.display.ctx.getImageData(x, y, w, h).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += d[i] + d[i + 1] + d[i + 2]; return t / (d.length / 4); })()`);
 
     // correzione di colore: ogni mappa ha la sua; senza, la scena cambia
     await T(`start('countryside', { allies: 0, enemies: 0, weather: ${W.indexOf('clear')}, timeOfDay: 0 })`);
@@ -1355,6 +1389,38 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await assertSane('squadra');
   });
 
+  it('stile illustrato: Wadi usa gli sprite illustrati e lo stile si cambia senza cambiare la visuale', async () => {
+    await openGame();
+    const result = await ev(`(() => {
+      const g = BAF2D;
+      const { display } = g;
+      const settings = BAF2D_MENU.settings;
+      T.start('wadi', { allies: 1, enemies: 0 });
+      g.render();
+      const auto = display.illustrated && !!g.player.sprite.illustration;
+      const materials = g.surfaceMaterials;
+      const chunk = materials.chunks.values().next().value;
+      const x = Math.floor(g.player.x / g.map.size);
+      const y = Math.floor(g.player.y / g.map.size);
+      g.map.setTile(x, y, g.map.tileset.byName.get('concrete').id === g.map.tileAt(x, y).id ? 0
+        : g.map.tileset.byName.get('concrete').id);
+      g.render();
+      const refreshesMaterials = !!chunk && materials.chunks.size > 0 && ![...materials.chunks.values()].includes(chunk);
+      const originalView = [display.width, display.height, display.hudPerPixel];
+      document.querySelector('#art-choice [data-value="pixel"]').click();
+      g.render();
+      const pixel = !display.illustrated && !display.ctx.imageSmoothingEnabled;
+      const sameView = originalView.every((v, i) => v === [display.width, display.height, display.hudPerPixel][i]);
+      document.querySelector('#art-choice [data-value="illustrated"]').click();
+      T.start('arena', { allies: 0, enemies: 0 });
+      g.render();
+      const global = display.illustrated && settings.get('artStyle') === 'illustrated';
+      document.querySelector('#art-choice [data-value="level"]').click();
+      return { auto, refreshesMaterials, pixel, sameView, global, fallback: !display.illustrated };
+    })()`);
+    assert.deepEqual(result, { auto: true, refreshesMaterials: true, pixel: true, sameView: true, global: true, fallback: true });
+  });
+
   it('opzione "altezza della camera": più mondo in vista, HUD grande uguale, scelta salvata', async () => {
     await openGame();
     await T(`start('desert', { allies: 1, enemies: 1 })`);
@@ -1452,8 +1518,8 @@ describe('gioco nel browser', { skip: chrome ? false : 'Chrome non trovato (impo
     await openGame();
     // tre disegni interi per mappa: le mappe enormi (il delta, 10 volte il deserto) li renderebbero lunghissimi e
     // l'algoritmo è lo stesso delle altre
-    const normal = game.levels.filter((l) => {
-      const m = JSON.parse(fs.readFileSync(path.join(ROOT, l.file), 'utf8')).map;
+    const normal = [...testLevels, ...game.levels].filter((l) => {
+      const m = (l.data || JSON.parse(fs.readFileSync(path.join(ROOT, l.file), 'utf8'))).map;
       return m.length * m[0].length <= 10000;
     });
     assert.ok(normal.length >= 4, 'troppe poche mappe di dimensione normale');

@@ -56,10 +56,11 @@ export class Atmosphere {
       ctx.globalAlpha = Math.min(1, o.alpha ?? 1);
       ctx.globalCompositeOperation = o.mode || 'source-over';
       if (o.op === 'self') {
-        if (!this._copy || this._copy.width !== w || this._copy.height !== h) this._copy = makeCanvas(w, h);
+        const { width, height } = ctx.canvas;
+        if (!this._copy || this._copy.width !== width || this._copy.height !== height) this._copy = makeCanvas(width, height);
         const g = this._copy.getContext('2d');
         g.globalCompositeOperation = 'copy';
-        g.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, w, h);
+        g.drawImage(ctx.canvas, 0, 0);
         ctx.drawImage(this._copy, 0, 0);
       } else {
         ctx.fillStyle = o.color || '#808080';
@@ -73,6 +74,22 @@ export class Atmosphere {
   drawVignette(ctx, w, h) {
     const v = this.cfg.vignette;
     if (!v || !(v.strength > 0)) return;
+    if (ctx.illustrated) {
+      const [r, g, b] = hexToRgb(v.color);
+      const vertical = v.vertical > 0 ? v.vertical : 1;
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(w / 2, h / (2 * vertical));
+      const inner = Math.max(0, v.inner ?? 0.55);
+      const outer = Math.max(inner + 0.01, v.outer ?? 1.25);
+      const gradient = ctx.createRadialGradient(0, 0, inner, 0, 0, outer);
+      gradient.addColorStop(0, `rgba(${r},${g},${b},0)`);
+      gradient.addColorStop(1, `rgba(${r},${g},${b},${v.strength})`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-1, -vertical, 2, 2 * vertical);
+      ctx.restore();
+      return;
+    }
     if (!this._vignette || this._vignette.w !== w || this._vignette.h !== h) {
       const c = makeCanvas(w, h);
       const g = c.getContext('2d');

@@ -324,6 +324,8 @@ const level = {
   weather: 'country_breeze',
   background: '#1e2e16',
   asymmetric: true,
+  art: 'illustrated',
+  briefingFocus: 'C',
 };
 function sealUnreachable() {
   const start = g.find('1');

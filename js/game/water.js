@@ -52,7 +52,15 @@ export class Water {
         const x = cell.x + m + Math.floor(r2 * (span - len)) + Math.round(Math.sin(t * 0.7 + ph * 1.7) * 1.5);
         const y = cell.y + m + 1 + Math.floor(cellRandom(cell.tx, cell.ty, 51 + k) * span);
         ctx.globalAlpha = 0.35 + 0.35 * Math.max(0, a);
-        ctx.fillRect(Math.max(cell.x + m, Math.min(cell.x + s - m - len, x)), y, len, 1);
+        const left = Math.max(cell.x + m, Math.min(cell.x + s - m - len, x));
+        if (ctx.illustrated) {
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(left, y);
+          ctx.quadraticCurveTo(left + len / 2, y + a * 0.8, left + len, y);
+          ctx.stroke();
+        } else ctx.fillRect(left, y, len, 1);
       }
       // riflessi: punti chiari che brillano a turno e scorrono lentamente
       ctx.fillStyle = c.glint || '#e8f6ff';

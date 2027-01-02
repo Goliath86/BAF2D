@@ -9,12 +9,35 @@ function makeCanvas(w, h) {
 }
 
 function rect(g, x, y, w, h, color) {
+  if (g.illustrated && w >= 3 && h >= 3) {
+    g.fillStyle = illustratedFill(g, x, y, x + w * 0.3, y + h, color);
+    g.beginPath();
+    g.roundRect(x, y, w, h, Math.min(1.2, w * 0.15, h * 0.15));
+    g.fill();
+    return;
+  }
   g.fillStyle = color;
   g.fillRect(x, y, w, h);
 }
 
+function illustratedFill(g, x0, y0, x1, y1, color) {
+  if (!/^#[a-f\d]{6}$/i.test(color)) return color;
+  const c = parseInt(color.slice(1), 16);
+  const rgb = [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+  const tint = (mix, toward) => `rgb(${rgb.map((v, i) => Math.round(v + (toward[i] - v) * mix)).join(',')})`;
+  const gradient = g.createLinearGradient(x0, y0, x1, y1);
+  gradient.addColorStop(0, tint(0.14, [255, 242, 211]));
+  gradient.addColorStop(0.55, color);
+  gradient.addColorStop(1, tint(0.21, [27, 38, 51]));
+  return gradient;
+}
+
 /** Disco "pixelato": riempie i pixel il cui centro cade nel cerchio. */
 function disc(g, cx, cy, r, color) {
+  if (g.illustrated) {
+    ellipse(g, cx, cy, r, r, color);
+    return;
+  }
   g.fillStyle = color;
   const r2 = r * r;
   for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
@@ -28,6 +51,13 @@ function disc(g, cx, cy, r, color) {
 
 /** Ellisse "pixelata" (assi allineati). */
 function ellipse(g, cx, cy, rx, ry, color) {
+  if (g.illustrated && rx > 0 && ry > 0) {
+    g.fillStyle = illustratedFill(g, cx - rx * 0.5, cy - ry, cx + rx * 0.5, cy + ry, color);
+    g.beginPath();
+    g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+    return;
+  }
   g.fillStyle = color;
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -40,6 +70,18 @@ function ellipse(g, cx, cy, rx, ry, color) {
 
 /** Linea di Bresenham con pennello quadrato di lato "size". */
 function line(g, x0, y0, x1, y1, color, size = 1) {
+  if (g.illustrated && (x0 !== x1 || y0 !== y1)) {
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = size;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x0 + 0.5, y0 + 0.5);
+    g.lineTo(x1 + 0.5, y1 + 0.5);
+    g.stroke();
+    g.restore();
+    return;
+  }
   g.fillStyle = color;
   // Bresenham vuole interi: con coordinate frazionarie "x0 === x1" non diventerebbe mai vero (ciclo infinito)
   x0 = Math.round(x0);
@@ -1810,15 +1852,18 @@ function countFrames(animations) {
   return max + 1;
 }
 
-export function createSpritePlaceholder(def) {
+export function createSpritePlaceholder(def, illustration = null) {
   const fw = def.frameWidth || 16;
   const fh = def.frameHeight || 16;
   const p = def.placeholder || {};
   // sheetVariants = varianti di forma, ognuna con "frames" frame (es. pose dei caduti, forme delle pozze)
   const frames = (p.frames || countFrames(def.animations)) * Math.max(1, p.sheetVariants || 1);
   const painter = SPRITE_SHAPES[p.shape] || SPRITE_SHAPES.rect;
-  const c = makeCanvas(fw * frames, fh);
+  const scale = illustration?.scale ?? 1;
+  const c = makeCanvas(fw * frames * scale, fh * scale);
   const g = c.getContext('2d', { willReadFrequently: !!(p.autoOutline || p.camouflage || p.charFrame !== undefined) });
+  g.illustrated = !!illustration;
+  g.scale(scale, scale);
   for (let i = 0; i < frames; i++) {
     g.save();
     g.translate(i * fw, 0);
@@ -1826,8 +1871,10 @@ export function createSpritePlaceholder(def) {
     g.beginPath();
     g.rect(0, 0, fw, fh);
     g.clip();
-    painter(g, fw, fh, p, i);
+    if (illustration && p.charFrame === i) g.drawImage(illustration.base, i * fw, 0, fw, fh, 0, 0, fw, fh);
+    else painter(g, fw, fh, p, i);
     g.restore();
+    if (illustration) continue;
     if (p.camouflage) applyCamo(g, i * fw, fw, fh, p);
     if (p.charFrame === i) applyChar(g, i * fw, fw, fh, p);
     if (p.autoOutline) addOutline(g, i * fw, fw, fh, p.autoOutline);

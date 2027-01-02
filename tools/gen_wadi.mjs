@@ -271,6 +271,8 @@ writeLevel('config/levels/level07.json', {
   weather: 'desert_wind',
   background: '#60422c',
   asymmetric: true,
+  art: 'illustrated',
+  briefingFocus: 'C',
   legend,
   flags,
 }, g);

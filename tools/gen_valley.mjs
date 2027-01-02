@@ -219,6 +219,8 @@ writeLevel('config/levels/level05.json', {
   fill: 'woods',
   weather: 'country_breeze',
   background: '#1e2e16',
+  art: 'illustrated',
+  briefingFocus: 'C',
   legend: {
     '.': grass,
     '=': dirt,

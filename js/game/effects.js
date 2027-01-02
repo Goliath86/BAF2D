@@ -740,8 +740,9 @@ export class Effects {
    * 1 a ATLAS_MAX px in fila su un solo canvas, creato al primo uso del colore. Un canvas per dimensione e colore
    * voleva dire decine di canvas creati alla prima esplosione (scatti, soprattutto sui telefoni).
    */
-  _discAtlas(color, shade) {
-    const key = shade ? `${color}|${shade[0]}|${shade[1]}` : color;
+  _discAtlas(color, shade, illustrated) {
+    const density = illustrated ? 2 : 1;
+    const key = `${density}|${color}|${shade?.[0] ?? ''}|${shade?.[1] ?? ''}`;
     let a = this._puffs.get(key);
     if (a) return a;
     const x = new Int32Array(ATLAS_MAX + 1);
@@ -751,19 +752,30 @@ export class Effects {
       w += Math.ceil(s / 2) * 2;
     }
     const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = Math.ceil(ATLAS_MAX / 2) * 2;
+    canvas.width = w * density;
+    canvas.height = Math.ceil(ATLAS_MAX / 2) * 2 * density;
     const g = canvas.getContext('2d');
+    g.scale(density, density);
     g.fillStyle = color;
     for (let s = 1; s <= ATLAS_MAX; s++) {
       const h = Math.ceil(s / 2);
-      if (shade && s >= 5) shadedDisc(g, x[s] + h, h, s / 2, shade[1], color, shade[0]);
+      if (illustrated) {
+        const radius = s / 2;
+        const cx = x[s] + h;
+        const gradient = g.createRadialGradient(cx - radius * 0.3, h - radius * 0.3, 0, cx, h, radius);
+        gradient.addColorStop(0, shade?.[1] || color);
+        gradient.addColorStop(0.55, color);
+        gradient.addColorStop(0.82, shade?.[0] || color);
+        gradient.addColorStop(1, 'transparent');
+        g.fillStyle = gradient;
+        g.fillRect(x[s], 0, h * 2, h * 2);
+      } else if (shade && s >= 5) shadedDisc(g, x[s] + h, h, s / 2, shade[1], color, shade[0]);
       else {
         g.fillStyle = color;
         fillDisc(g, x[s] + h, h, s / 2);
       }
     }
-    a = { canvas, x };
+    a = { canvas, x, density };
     if (this._puffs.size > 200) this._puffs.clear();
     this._puffs.set(key, a);
     return a;
@@ -789,10 +801,11 @@ export class Effects {
         // sbuffo con volume (ombra in basso a destra, colore pieno, riflesso in alto a sinistra) o disco pieno:
         // dall'atlante del colore, un drawImage invece di una riga per y
         const shaded = p.shade && s >= 5;
-        const a = s <= ATLAS_MAX ? this._discAtlas(p.color, shaded ? p.shade : null) : null;
+        const a = s <= ATLAS_MAX ? this._discAtlas(p.color, shaded ? p.shade : null, ctx.illustrated) : null;
         if (a) {
           const h = Math.ceil(s / 2);
-          ctx.drawImage(a.canvas, a.x[s], 0, h * 2, h * 2, cx - h, cy - h, h * 2, h * 2);
+          const sw = h * 2 * a.density;
+          ctx.drawImage(a.canvas, a.x[s] * a.density, 0, sw, sw, cx - h, cy - h, h * 2, h * 2);
         } else fillDisc(ctx, cx, cy, s / 2);
       } else {
         ctx.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s);

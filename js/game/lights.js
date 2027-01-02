@@ -141,17 +141,27 @@ export class Lights {
    * Alone a gradini: intensità (1 - d)^falloff quantizzata in "bands" livelli, con retinatura Bayer 4x4 tra
    * un livello e l'altro (niente sfumature lisce: stile pixel-art). Bianco del colore dato, alpha = livello.
    */
-  _glow(radius, color, bands) {
+  _glow(radius, color, bands, illustrated) {
     const R = Math.max(1, Math.round(radius));
-    const key = `${R}|${color}|${bands}`;
+    const key = `${R}|${color}|${illustrated ? 'smooth' : bands}`;
     let c = this.cache.get(key);
     if (c) return c;
     if (this.cache.size > 400) this.cache.clear();
     const size = R * 2 + 1;
     c = makeCanvas(size, size);
     const g = c.getContext('2d');
-    const img = g.createImageData(size, size);
     const [r, gr, b] = hexToRgb(color);
+    if (illustrated) {
+      const gradient = g.createRadialGradient(R + 0.5, R + 0.5, 0, R + 0.5, R + 0.5, R);
+      gradient.addColorStop(0, `rgba(${r},${gr},${b},1)`);
+      gradient.addColorStop(0.45, `rgba(${r},${gr},${b},0.55)`);
+      gradient.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+      g.fillStyle = gradient;
+      g.fillRect(0, 0, size, size);
+      this.cache.set(key, c);
+      return c;
+    }
+    const img = g.createImageData(size, size);
     const fall = this.cfg.falloff ?? 1.3;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
@@ -208,7 +218,7 @@ export class Lights {
       g.globalCompositeOperation = 'destination-out';
       for (const l of list) {
         if (l.cut <= 0) continue;
-        const img = this._glow(l.radius * (amb.cutScale ?? 1.25), '#ffffff', l.bands);
+        const img = this._glow(l.radius * (amb.cutScale ?? 1.25), '#ffffff', l.bands, ctx.illustrated);
         const h = (img.width - 1) / 2;
         g.globalAlpha = Math.min(1, l.cut);
         g.drawImage(img, Math.round(l.x - view.x) - h, Math.round(l.y - view.y) - h);
@@ -225,7 +235,7 @@ export class Lights {
     for (const l of list) {
       if (l.alpha <= 0) continue;
       if (l.x + l.radius < view.x || l.y + l.radius < view.y || l.x - l.radius > view.x + view.w || l.y - l.radius > view.y + view.h) continue;
-      const img = this._glow(l.radius, l.color || '#ffb627', l.bands);
+      const img = this._glow(l.radius, l.color || '#ffb627', l.bands, ctx.illustrated);
       const h = (img.width - 1) / 2;
       ctx.globalAlpha = Math.min(1, l.alpha * boost);
       ctx.drawImage(img, Math.round(l.x) - h, Math.round(l.y) - h);

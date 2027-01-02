@@ -49,8 +49,6 @@
   "vehicles": "config/vehicles.json",
 
   "levels": [
-    { "id": "arena", "file": "config/levels/level01.json" },
-    { "id": "crossroads", "file": "config/levels/level02.json" },
     { "id": "desert", "file": "config/levels/level03.json" },
     { "id": "countryside", "file": "config/levels/level04.json" },
     { "id": "valley", "file": "config/levels/level05.json" },
@@ -88,7 +86,7 @@
   },
 
   "menu": {
-    "level": "crossroads",
+    "level": "desert",
     "team": "blue",
     "allies": { "min": 0, "max": 7, "default": 3 },
     "enemies": { "min": 1, "max": 8, "default": 4 },
@@ -102,7 +100,7 @@
     "briefing": { "minTime": 2.2, "outTime": 0.45, "scale": 2, "pan": 0.6, "panTime": 14 },
     "careerFillDelay": 0.6,
     "volumeSound": "dry_fire",
-    "attract": { "level": "crossroads", "team": "blue", "allies": 3, "enemies": 4, "panelOffset": 0.5 },
+    "attract": { "level": "desert", "team": "blue", "allies": 3, "enemies": 4, "panelOffset": 0.5 },
     "storageKey": "baf2d.settings",
     "scoreboardColumn": 9
   },
@@ -153,6 +151,7 @@
     "rotation": { "steps": 96, "cacheSize": 3000 },
     "uiMaxDpr": 2,
     "camera": { "default": 1 },
+    "art": { "default": "level", "scale": 2 },
     "quality": { "default": "auto", "low": { "rim": false, "gradeSelf": false, "particles": 0.6, "weather": 0.5 } }
   },
 
@@ -195,6 +194,34 @@
   },
 
   "atmosphere": {
+    "materials": {
+      "styles": {
+        "desertConcrete": { "paint": "concrete", "opacity": 0.78, "light": "#c5bdab", "base": "#a8a18e", "shade": "#878375", "joint": "#706c61" },
+        "desertBunker": { "paint": "wall", "opacity": 0.86, "light": "#c6c2b5", "base": "#95958b", "shade": "#5c5b54", "joint": "#3e3d38" },
+        "baseConcrete": { "paint": "concrete", "opacity": 0.72, "light": "#a7adb3", "base": "#888f96", "shade": "#656d74", "joint": "#4c535a" },
+        "baseWall": { "paint": "wall", "opacity": 0.62, "light": "#b2b1a9", "base": "#8f9188", "shade": "#595e5b", "joint": "#3a3d3c" },
+        "dryTimber": { "paint": "wood", "opacity": 0.76, "light": "#ba9870", "base": "#997956", "shade": "#6d543b", "grain": "#624b38", "joint": "#544333" },
+        "sandbagCloth": { "paint": "bags", "opacity": 0.8, "light": "#ddc59b", "base": "#b79a6f", "shade": "#7a6449", "joint": "#634f3b" },
+        "sandbagClothVertical": { "paint": "bags", "vertical": true, "opacity": 0.8, "light": "#ddc59b", "base": "#b79a6f", "shade": "#7a6449", "joint": "#634f3b" },
+        "dune": { "paint": "sand", "light": "rgba(255,235,184,0.38)", "shade": "rgba(134,94,58,0.26)", "grit": "#9d7657" },
+        "dustRoad": { "paint": "sand", "light": "rgba(239,213,163,0.24)", "shade": "rgba(100,77,51,0.23)", "grit": "#826a51" },
+        "meadow": { "paint": "sand", "ripples": false, "light": "rgba(177,197,107,0.32)", "shade": "rgba(44,68,33,0.32)", "grit": "#75804c" },
+        "countrySoil": { "paint": "sand", "ripples": false, "light": "rgba(206,168,122,0.29)", "shade": "rgba(74,54,39,0.3)", "grit": "#8c6f4f" },
+        "adobe": { "paint": "wall", "opacity": 0.6, "light": "#c3966f", "base": "#a47853", "shade": "#76513b", "joint": "#513929" },
+        "plaster": { "paint": "wall", "opacity": 0.65, "light": "#e6dac1", "base": "#c3b39b", "shade": "#8e7c68", "joint": "#6b5947" },
+        "terracotta": { "paint": "concrete", "opacity": 0.58, "light": "#ca966f", "base": "#b68160", "shade": "#96694d", "joint": "#75543c" },
+        "sandstone": { "paint": "strata", "light": "rgba(216,166,108,0.34)", "shade": "rgba(63,39,23,0.40)" },
+        "riverStone": { "paint": "stone", "light": "#b0aa96", "base": "#908d7c", "shade": "#5c5a4d", "joint": "#414339", "opacity": 0.72 },
+        "farmBrick": { "paint": "stone", "light": "#b77e61", "base": "#986347", "shade": "#694537", "joint": "#4c392e", "opacity": 0.73, "brick": true },
+        "weatheredTimber": { "paint": "wood", "opacity": 0.75, "light": "#ab9679", "base": "#85735c", "shade": "#5c503f", "grain": "#544839", "joint": "#41382d" },
+        "canopy": { "paint": "foliage", "light": "rgba(132,163,86,0.55)", "shade": "rgba(16,43,29,0.52)" },
+        "hedgerow": { "paint": "foliage", "light": "rgba(157,181,96,0.58)", "shade": "rgba(25,62,34,0.49)" },
+        "dryFurrows": { "paint": "furrows", "light": "rgba(211,174,88,0.58)", "shade": "rgba(80,54,34,0.46)" },
+        "greenFurrows": { "paint": "furrows", "light": "rgba(156,182,89,0.58)", "shade": "rgba(53,61,33,0.43)" },
+        "trenchEarth": { "paint": "sand", "ripples": false, "light": "rgba(147,114,80,0.38)", "shade": "rgba(49,39,34,0.36)", "grit": "#a08364" },
+        "river": { "paint": "water", "light": "rgba(120,196,179,0.46)", "shade": "rgba(24,60,74,0.42)", "ripple": "rgba(206,231,214,0.53)" }
+      }
+    },
     "grades": {
       "base": [
         { "op": "fill", "color": "#808080", "mode": "saturation", "alpha": 0.2 },

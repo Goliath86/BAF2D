@@ -333,6 +333,8 @@ const out = `{
   "fill": "rock",
   "weather": "desert_wind",
   "background": "${level.background}",
+  "art": "illustrated",
+  "briefingFocus": "B",
   "legend": {
 ${legend}
   },

@@ -80,11 +80,12 @@ export class Assets {
 
   async _loadSprite(name, def) {
     if (def.placeholder?.shape?.startsWith('soldier_')) this.spriteDefs.set(name, def);
-    const image = (await tryLoadImage(def.src)) || createSpritePlaceholder(def);
-    this.sprites.set(name, this._makeSprite(name, def, image));
+    const file = await tryLoadImage(def.src);
+    const image = file || createSpritePlaceholder(def);
+    this.sprites.set(name, this._makeSprite(name, def, image, !file));
   }
 
-  _makeSprite(name, def, image) {
+  _makeSprite(name, def, image, procedural = false) {
     const fw = def.frameWidth || image.width;
     const fh = def.frameHeight || image.height;
     const cols = Math.max(1, Math.floor(image.width / fw));
@@ -99,6 +100,7 @@ export class Assets {
       variants: Math.max(1, def.variants ?? def.placeholder?.sheetVariants ?? 1),
       origin: def.origin || [fw / 2, fh / 2],
       animations: def.animations || { default: { frames: [0], fps: 1 } },
+      illustrationDef: procedural ? def : null,
     };
   }
 
@@ -110,7 +112,7 @@ export class Assets {
     if (!sprites) this.soldierSprites.set(style, sprites = new Map());
     if (!sprites.has(base.name)) {
       const styled = { ...def, placeholder: { ...def.placeholder, ...style } };
-      sprites.set(base.name, this._makeSprite(base.name, styled, createSpritePlaceholder(styled)));
+      sprites.set(base.name, this._makeSprite(base.name, styled, createSpritePlaceholder(styled), true));
     }
     return sprites.get(base.name);
   }
@@ -152,6 +154,7 @@ export class Assets {
       shadow: def.shadow || null, // ombra proiettata dai tile che bloccano i colpi (TileMap._drawShadows)
       height: def.height || null, // altezza finta dei tile che bloccano i colpi (TileMap._drawHeight)
       scatter: def.scatter || null, // dettagli a terra (js/engine/scatter.js)
+      illustration: def.illustration || null,
       autoProps: def.autoProps || null, // decorazioni sparse in automatico (TileMap: aggiunte a map.props)
       water: def.water || null, // acqua animata (js/game/water.js)
       terrains: def.terrains || null, // fusione dei bordi tra terreni (TileMap._drawBlend)
@@ -179,12 +182,19 @@ export class Assets {
 
 /** Disegna un frame di uno sprite centrato sulla sua origin, con rotazione opzionale. */
 export function drawSprite(ctx, sprite, frame, x, y, angle = 0) {
-  const sx = (frame % sprite.cols) * sprite.fw;
-  const sy = Math.floor(frame / sprite.cols) * sprite.fh;
+  const scale = ctx.illustrated && sprite.illustrationDef ? 3 : 1;
+  if (scale > 1 && !sprite.illustration) {
+    sprite.illustration = createSpritePlaceholder(sprite.illustrationDef, { scale, base: sprite.image });
+  }
+  const image = scale > 1 ? sprite.illustration : sprite.image;
+  const sw = sprite.fw * scale;
+  const sh = sprite.fh * scale;
+  const sx = (frame % sprite.cols) * sw;
+  const sy = Math.floor(frame / sprite.cols) * sh;
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
+  ctx.translate(ctx.illustrated ? x : Math.round(x), ctx.illustrated ? y : Math.round(y));
   if (angle) ctx.rotate(angle);
-  ctx.drawImage(sprite.image, sx, sy, sprite.fw, sprite.fh, -sprite.origin[0], -sprite.origin[1], sprite.fw, sprite.fh);
+  ctx.drawImage(image, sx, sy, sw, sh, -sprite.origin[0], -sprite.origin[1], sprite.fw, sprite.fh);
   ctx.restore();
 }
 

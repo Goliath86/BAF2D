@@ -103,6 +103,7 @@ export class UnitLighting {
       const x = u.x + sh.dx;
       const y = u.y + sh.dy;
       if (x < view.x - 32 || y < view.y - 32 || x > view.x + view.w + 32 || y > view.y + view.h + 32) continue;
+      if (ctx.illustrated) this.drawContact(ctx, u.x, u.y, u.hw + 7, u.hh + 4);
       const list = parts(u);
       const p = this._composite(`s${sh.color}`, u.x, u.y, list, (g, at) => {
         for (const [sprite, frame, angle, dx, dy] of list) {
@@ -116,6 +117,26 @@ export class UnitLighting {
       ctx.drawImage(p.canvas, p.x + sh.dx, p.y + sh.dy);
     }
     ctx.globalAlpha = a;
+  }
+
+  /** Ombra morbida a contatto, distinta dall'ombra proiettata dal sole. */
+  drawContact(ctx, x, y, rx, ry, angle = 0) {
+    if (!this.contact) {
+      const sheet = makeCanvas(64, 64);
+      const g = sheet.getContext('2d');
+      const gradient = g.createRadialGradient(32, 32, 3, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(27,25,24,0.42)');
+      gradient.addColorStop(0.58, 'rgba(27,25,24,0.23)');
+      gradient.addColorStop(1, 'rgba(27,25,24,0)');
+      g.fillStyle = gradient;
+      g.fillRect(0, 0, 64, 64);
+      this.contact = sheet;
+    }
+    ctx.save();
+    ctx.translate(x + 1, y + 2);
+    ctx.rotate(angle);
+    ctx.drawImage(this.contact, -rx, -ry, rx * 2, ry * 2);
+    ctx.restore();
   }
 
   /**

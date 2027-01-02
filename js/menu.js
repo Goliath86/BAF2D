@@ -283,34 +283,51 @@ export class Menu {
   }
 
   /**
-   * Illustrazione della mappa della partita appena preparata (come appare in gioco, con il colore del meteo) a
-   * pixel ingranditi, che scorre lentamente dalla base del giocatore verso il centro.
+   * Il briefing scorre sulla mappa con il meteo della partita. Lo stile illustrato può partire
+   * da una bandiera scenica indicata dal livello.
    */
   _briefingMap() {
     const { game } = this;
     if (!game.map) return;
     const cv = $('briefing-map');
-    const { canvas } = mapPicture({ map: game.map, props: game.props, grade: game.atmosphere.grade, config: this.config });
+    const bc = this.cfg.briefing || {};
+    const k = bc.scale ?? 2;
+    const box = cv.parentElement.getBoundingClientRect();
+    const { pixelWidth: w, pixelHeight: h } = game.map;
+    const illustrated = game.display.illustrated;
+    cv.parentElement.classList.toggle('illustrated', illustrated);
+    const focus = illustrated && game.ctf.flags.find(f => f.id === game.level.briefingFocus);
+    const base = game.player;
+    const from = focus || base;
+    const to = focus ? base : { x: w / 2, y: h / 2 };
+    const at = (f) => {
+      const x = from.x + (to.x - from.x) * f;
+      const y = from.y + (to.y - from.y) * f;
+      return {
+        x: Math.max(0, Math.min(w - box.width / k, x - box.width / (2 * k))),
+        y: Math.max(0, Math.min(h - box.height / k, y - box.height / (2 * k))),
+      };
+    };
+    const start = at(0);
+    const end = at(bc.pan ?? 0.6);
+    // Per lo stile illustrato basta disegnare la fascia attraversata dalla camera.
+    const x = illustrated ? Math.floor(Math.min(start.x, end.x)) : 0;
+    const y = illustrated ? Math.floor(Math.min(start.y, end.y)) : 0;
+    const region = illustrated ? {
+      x, y,
+      w: Math.min(w, Math.ceil(Math.max(start.x, end.x) + box.width / k)) - x,
+      h: Math.min(h, Math.ceil(Math.max(start.y, end.y) + box.height / k)) - y,
+    } : { x, y, w, h };
+    const { canvas } = mapPicture({ map: game.map, props: game.props, grade: game.atmosphere.grade, config: this.config, illustrated, region });
     cv.width = canvas.width;
     cv.height = canvas.height;
     cv.getContext('2d').drawImage(canvas, 0, 0);
-    const bc = this.cfg.briefing || {};
-    const k = bc.scale ?? 2;
-    cv.style.width = `${canvas.width * k}px`;
-    cv.style.height = `${canvas.height * k}px`;
-    const box = cv.parentElement.getBoundingClientRect();
-    const from = { x: game.player.x, y: game.player.y };
-    const to = { x: game.map.pixelWidth / 2, y: game.map.pixelHeight / 2 };
-    const at = (p, f) => {
-      const x = p.x + (to.x - p.x) * f;
-      const y = p.y + (to.y - p.y) * f;
-      // il punto al centro del riquadro, senza uscire dalla mappa
-      const tx = Math.min(0, Math.max(box.width - canvas.width * k, box.width / 2 - x * k));
-      const ty = Math.min(0, Math.max(box.height - canvas.height * k, box.height / 2 - y * k));
-      return `translate(${Math.round(tx)}px, ${Math.round(ty)}px)`;
-    };
+    cv.style.width = `${region.w * k}px`;
+    cv.style.height = `${region.h * k}px`;
+    const translate = (p) => `translate(${Math.round((x - p.x) * k)}px, ${Math.round((y - p.y) * k)}px)`;
+    cv.style.transform = translate(start);
     cv.style.opacity = '1';
-    cv.animate?.([{ transform: at(from, 0) }, { transform: at(from, bc.pan ?? 0.6) }], { duration: (bc.panTime ?? 14) * 1000, easing: 'linear', fill: 'forwards' });
+    cv.animate?.([{ transform: translate(start) }, { transform: translate(end) }], { duration: (bc.panTime ?? 14) * 1000, easing: 'linear', fill: 'forwards' });
   }
 
   /** Chiude il briefing (dissolvenza a tendina) e fa partire il gioco. */
@@ -638,7 +655,10 @@ export class Menu {
       const tileset = this.assets.tileset(lvl.data.tileset);
       TileMap.prewarm(lvl.data, tileset, undefined, () => {
         try {
-          const { canvas, map } = mapPicture({ level: lvl.data, assets: this.assets, config: this.config });
+          const { canvas, map } = mapPicture({
+            level: lvl.data, assets: this.assets, config: this.config,
+            illustrated: lvl.data.art === 'illustrated', density: 1,
+          });
           mapThumb({ level: lvl.data, map, picture: canvas, ...this._thumbOpts(), target: card.querySelector('canvas') });
           card.classList.add('rich');
         } catch (e) {
@@ -1109,6 +1129,19 @@ export class Menu {
       });
     }
     renderQuality();
+
+    const art = [...$('art-choice').querySelectorAll('[data-value]')];
+    const renderArt = () => {
+      for (const b of art) b.setAttribute('aria-pressed', String(b.dataset.value === this.game.artStyle));
+    };
+    for (const b of art) {
+      b.addEventListener('click', () => {
+        this.game.setArtStyle(b.dataset.value);
+        this.settings.set('artStyle', b.dataset.value);
+        renderArt();
+      });
+    }
+    renderArt();
 
     // altezza della camera (passi di scala in meno: 0 = vicina)
     const camera = $('camera-choice');

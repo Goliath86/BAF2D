@@ -13,7 +13,12 @@ Sparatutto top-down in pixel-art per browser. Lingua di lavoro con l'utente: **i
   Eccezioni ammesse: console, HUD di debug (F3), testo inglese di riserva degli errori di caricamento in `loader.js`.
 - **Desktop**: tastiera + mouse. **Mobile**: solo landscape, due joystick virtuali
   (SX = movimento in spazio schermo su/giù/strafe; DX = mira, spinto oltre `fireThreshold` = fuoco).
-- **Pixel-art nitida**: canvas di gioco a bassa risoluzione, scalato di un fattore intero.
+- **Stile grafico**: pixel art a scala intera o 2D illustrato. Con `display.art.default: "level"`,
+  le mappe di Nuova partita selezionano il 2D illustrato tramite `level.art`. Il menu salva la preferenza `artStyle`.
+  Le dimensioni del mondo e dell'HUD sono indipendenti dalla risoluzione del canvas di gioco.
+  `SurfaceMaterials` aggiunge campiture e dettagli ad alta risoluzione alle texture della scena.
+  I profili sono in `tilesets.<id>.illustration` e `atmosphere.materials.styles`.
+  Le regioni dipinte sono in cache per la mappa corrente e seguono la versione dei tile.
 
 ## Asset con licenza (CraftPix)
 
@@ -89,7 +94,8 @@ js/game/atmosphere.js Atmosphere: correzione di colore per mappa/meteo, vignetta
   display.js          canvas "game" low-res (scala intera, image-rendering: pixelated) + canvas "ui" nativo
   input.js            input unificato; mode 'desktop'|'touch' cambia con l'ultimo dispositivo usato
   touch.js            TouchSticks: stick dinamici + pulsanti tondi (azioni), px CSS, disegnati sul canvas ui
-  assets.js           Assets (sprite/tileset), drawSprite(), Animator
+  assets.js           Assets (sprite/tileset), drawSprite(), Animator; in stile illustrato gli sprite
+                      procedurali sono ridisegnati in cache a densità più alta con curve e sfumature
   placeholders.js     grafica procedurale quando "src" è null o il file manca
   tilemap.js          TileMap da livello (righe di caratteri + legend), collisioni AABB asse per asse
   camera.js           follow con smoothing esponenziale + lookAhead verso la mira, clamp ai bordi
@@ -154,6 +160,7 @@ CHANGELOG.md          storia delle versioni (inglese); a ogni rilascio: version 
 tools/gen_desert.mjs  genera config/levels/level03.json (deserto 97x65, simmetrico, verifica raggiungibilità)
 tools/gen_arena.mjs   genera config/levels/level01.json (Test Arena 97x65, 3 bandiere)
 tools/gen_crossroads.mjs genera config/levels/level02.json (Crossroads 97x65, 5 bandiere)
+                      Arena e Crossroads sono mappe di prova, caricate dai test browser fuori dal menu.
 tools/gen_valley.mjs  genera config/levels/level05.json (Millstream Valley 97x65: fiume a S con isola del mulino
                       al centro, 2 ponti per i mezzi + 2 passerelle, villaggi B/D, torri di pietra A/E; tileset
                       "countryside"). Mappa originale: niente ricostruzioni di livelli di altri giochi
@@ -352,6 +359,9 @@ tests/                test di regressione (node --test): static.test.mjs, browse
   `#overlay-message`). Pulsante "Inizia" -> `Menu.launch()`: `#overlay-briefing` (nome, etichette, obiettivo,
   consiglio), due fotogrammi e poi `startMatch()` (sincrona, la usano i test) con `game.suspended = true`;
   `_briefingMap` = `mapPicture` della partita che scorre (`menu.briefing`: minTime, scale, pan, panTime);
+  in 2D illustrato disegna a densità doppia solo la fascia attraversata dalla camera, con i materiali e
+  gli sprite illustrati. `briefingFocus` indica la bandiera di apertura (oasi, casale, mulino, isola del
+  delta o ponte fortificato di Wadi). Le card usano i materiali illustrati a densità normale.
   `_endBriefing` (solo con un tasto/tocco, accettato a partita pronta e dopo `minTime`: mai da solo) fa partire
   il gioco. `menu.briefing` attivo =
   tasti fermati in `_onKey`, pulsante di pausa nascosto.

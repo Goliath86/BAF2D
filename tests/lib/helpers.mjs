@@ -8,15 +8,28 @@ window.T = (() => {
   const G = () => window.BAF2D;
   const M = () => window.BAF2D_MENU;
   const STEP = 1 / 60;
+  let simulationRandom = null;
+  // Menu e render possono consumare numeri casuali fra due chiamate CDP.
+  const simulate = (fn) => {
+    if (!simulationRandom) return fn();
+    const random = Math.random;
+    Math.random = simulationRandom;
+    try { return fn(); }
+    finally { Math.random = random; }
+  };
   const idle = () => ({ move: { x: 0, y: 0 }, aim: (u) => u.angle, firing: false, reload: false, grenade: false,
     switchWeapon: false, sprint: false, repeat: false, faceMove: false });
   const T = {
     /** Nuova partita dal menu (come "Inizia"): opts = { team, allies, enemies, tickets, timeLimit (minuti) }. */
-    start(level, opts = {}) {
+    start(level, opts = {}, seed = null) {
+      simulationRandom = seed === null ? null : () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
       const m = M();
       Object.assign(m.choice, { level }, opts);
       T._auto = false;
-      m.startMatch();
+      simulate(() => m.startMatch());
       G().suspended = true; // si avanza solo con T.step
       return T.state();
     },
@@ -26,7 +39,7 @@ window.T = (() => {
      */
     autopilot(on = true) {
       T._auto = on;
-      T._attach();
+      simulate(() => T._attach());
       return true;
     },
     _attach() {
@@ -48,14 +61,16 @@ window.T = (() => {
     step(sec, until = null) {
       const g = G();
       const n = Math.round(sec / STEP);
-      for (let i = 0; i < n; i++) {
-        if (T._auto) {
-          if (g.respawn && !g.respawn.confirmed && !g.ended) g.chooseDeploy(g.respawn.choice ?? g.deployOptions()[0]?.id, true);
-          T._attach();
+      simulate(() => {
+        for (let i = 0; i < n; i++) {
+          if (T._auto) {
+            if (g.respawn && !g.respawn.confirmed && !g.ended) g.chooseDeploy(g.respawn.choice ?? g.deployOptions()[0]?.id, true);
+            T._attach();
+          }
+          g.update(STEP);
+          if (until && until(g)) break;
         }
-        g.update(STEP);
-        if (until && until(g)) break;
-      }
+      });
       return g.time;
     },
     /** Disegna un fotogramma (per gli screenshot e per far girare anche il codice di rendering). */
