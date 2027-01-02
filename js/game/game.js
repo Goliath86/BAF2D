@@ -2562,6 +2562,8 @@ export class Game {
     this.map.draw(ctx, cx, cy, W, H);
     const view = { x: cx, y: cy, w: W, h: H };
     this._view = view; // anche per l'HUD (minimappa, bordo schermo, numeri dei danni)
+    // Margine per sagome ruotate, ombre e torrette che sbordano dal centro del mezzo.
+    const visible = (o) => o.x >= cx - 64 && o.x <= cx + W + 64 && o.y >= cy - 64 && o.y <= cy + H + 64;
     if (display.illustrated) this.surfaceMaterials.draw(ctx, this.map, view);
     this.water?.draw(ctx, view, this.lights.clock);
     this.weather.drawPuddles(ctx, view, this.lights.clock); // pozzanghere della pioggia
@@ -2570,16 +2572,16 @@ export class Game {
     this.effects.drawEmbers(ctx); // braci accese nelle bruciature
     const wind = this.weather.active ? this.weather.wind : null;
     this.props.drawGround(ctx, view, wind); // ombre, cespugli, sassi
-    for (const v of this.vehicles) if (v.high) v.drawShadow(ctx); // ombre degli elicotteri in volo
+    for (const v of this.vehicles) if (v.high && visible(v)) v.drawShadow(ctx); // ombre degli elicotteri in volo
     this.weather.drawGround(ctx); // sabbia che scorre rasoterra
     this.ctf.drawZones(ctx);
     this.training?.drawGround(ctx, this); // addestramento: segnale sull'obiettivo
     this.effects.drawCasings(ctx, false); // bossoli a terra
     this.grenades.draw(ctx, false); // granate a terra
-    this.pickups.drawPads(ctx);
+    this.pickups.drawPads(ctx, visible);
     this._drawCorpses(ctx);
     this.effects.drawFires(ctx); // fuochi rimasti accesi dopo le esplosioni
-    this.pickups.draw(ctx, this.attract ? null : this.pickupOffer);
+    this.pickups.draw(ctx, this.attract ? null : this.pickupOffer, visible);
     // pennoni e soldati ordinati per y: chi sta più in alto sullo schermo è "dietro"
     // (a parità di y prima il pennone; sort stabile)
     // carcasse dei mezzi a terra, sotto tutto il resto
@@ -2589,12 +2591,12 @@ export class Game {
         this.lighting.drawContact(ctx, v.x, v.y, v.hw + 10, v.hh + 4, v.angle);
       }
     }
-    for (const v of this.vehicles) if (v.destroyed && !v.high) v.draw(ctx);
-    const liveVehicles = this.vehicles.filter((v) => !v.destroyed && !v.high);
+    for (const v of this.vehicles) if (v.destroyed && !v.high && visible(v)) v.draw(ctx);
+    const liveVehicles = this.vehicles.filter((v) => !v.destroyed && !v.high && visible(v));
     const soldiers = this.units.filter((u) => !u.dead && !u.vehicle);
     // ombre portate dei soldati tutte insieme, sotto a soldati, mezzi e pennoni
     this.lighting.drawShadows(ctx, this.map, view, soldiers, (u) => u.drawParts());
-    const sorted = [...this.ctf.flags, ...(this.training?.targets || []), ...liveVehicles, ...soldiers].sort((a, b) => a.y - b.y);
+    const sorted = [...this.ctf.flags.filter(visible), ...(this.training?.targets || []), ...liveVehicles, ...soldiers.filter(visible)].sort((a, b) => a.y - b.y);
     for (const o of sorted) {
       if (o.drawParts) {
         o.draw(ctx);
@@ -2613,10 +2615,10 @@ export class Game {
     this.rockets.draw(ctx);
     this.effects.drawFlashes(ctx);
     this.effects.drawRings(ctx); // onde d'urto (polvere), sotto il fumo
-    this.effects.drawParticles(ctx);
+    this.effects.drawParticles(ctx, view);
     this.effects.drawBlasts(ctx); // sopra il fumo, altrimenti ne coprirebbe il nucleo
     this.props.drawOverhead(ctx, view, wind); // chiome delle palme sopra i soldati
-    for (const v of this.vehicles) if (v.high) v.draw(ctx); // elicotteri in volo sopra a tutto
+    for (const v of this.vehicles) if (v.high && visible(v)) v.draw(ctx); // elicotteri in volo sopra a tutto
     // ombre delle nuvole su tutto (col buio non si vedono più)
     this.weather.drawShadows(ctx, view, 1 - (this.lights.ambient?.darkness ?? 0));
     // luci: buio dell'ora del giorno e aloni (illuminano terreno, muri, soldati e fumo)

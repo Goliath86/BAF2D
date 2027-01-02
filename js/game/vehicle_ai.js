@@ -221,9 +221,9 @@ export class VehicleBrain {
     const air = v.airborne;
     const consider = (e, k) => {
       const d = dist(e, v);
-      if (d > view || (!air && !nav.los(v.x, v.y, e.x, e.y))) return;
+      if (d > view) return;
       const s = d * k * (e === this.target ? c.targetStickiness ?? 0.7 : 1);
-      if (s < bestS) {
+      if (s < bestS && (air || nav.los(v.x, v.y, e.x, e.y))) {
         bestS = s;
         best = e;
       }

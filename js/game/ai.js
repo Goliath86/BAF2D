@@ -534,9 +534,9 @@ export class BotBrain {
       // chi è a bordo di un mezzo non si vede: conta il mezzo (sotto)
       if (e.dead || e.vehicle || e.team === u.team) continue;
       const d = dist(e, u);
-      if (d > view || !nav.los(u.x, u.y, e.x, e.y)) continue;
+      if (d > view) continue;
       const s = d * (e === this.target ? c.targetStickiness ?? 0.6 : 1);
-      if (s < bestScore) {
+      if (s < bestScore && nav.los(u.x, u.y, e.x, e.y)) {
         bestScore = s;
         best = e;
       }
@@ -550,13 +550,13 @@ export class BotBrain {
     for (const v of game.vehicles) {
       if (v.destroyed || !v.occupied || v.team === u.team) continue;
       const d = dist(v, u);
-      if (d > view || !nav.los(u.x, u.y, v.x, v.y)) continue;
+      if (d > view) continue;
       if (!this.canHurt(v)) {
-        this.squad.report(v, this.time);
+        if (nav.los(u.x, u.y, v.x, v.y)) this.squad.report(v, this.time);
         continue;
       }
       const s = d * (c.vehicles?.targetPriority ?? 0.6) * (v === this.target ? c.targetStickiness ?? 0.6 : 1);
-      if (s < bestScore) {
+      if (s < bestScore && nav.los(u.x, u.y, v.x, v.y)) {
         bestScore = s;
         best = v;
       }

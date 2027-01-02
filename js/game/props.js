@@ -15,6 +15,7 @@ export class Props {
     this.types = cfg.types || {};
     this.assets = assets;
     this.list = [];
+    this.fading = [];
     this.time = 0;
   }
 
@@ -43,15 +44,19 @@ export class Props {
     }
     // gli overhead più in basso sopra gli altri
     this.list.sort((a, b) => a.y - b.y);
+    this.fading = this.list.filter(({ def }) => def.layer === 'overhead' && def.fadeUnder);
   }
 
   update(dt, player) {
     this.time += dt;
-    for (const it of this.list) {
+    for (const it of this.fading) {
       const d = it.def;
-      if (d.layer !== 'overhead' || !d.fadeUnder) continue;
-      const under = player && !player.dead && Math.hypot(player.x - it.x, player.y - it.y) < (d.fadeRadius ?? 18);
+      const dx = (player?.x ?? 0) - it.x;
+      const dy = (player?.y ?? 0) - it.y;
+      const radius = d.fadeRadius ?? 18;
+      const under = player && !player.dead && dx * dx + dy * dy < radius * radius;
       const target = under ? d.fadeUnder : 1;
+      if (it.alpha === target) continue;
       const k = 1 - Math.exp(-(d.fadeSpeed ?? 8) * dt);
       it.alpha += (target - it.alpha) * k;
     }

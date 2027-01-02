@@ -608,8 +608,8 @@ export class Effects {
     let dead = 0;
     for (const s of this.spots) if ((s.life -= dt) <= 0) dead++;
     if (dead) this.spots = this.spots.filter((s) => s.life > 0);
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
+    let alive = 0;
+    for (const p of this.particles) {
       const k = Math.exp(-p.drag * dt);
       p.vx *= k;
       p.vy *= k;
@@ -623,8 +623,9 @@ export class Effects {
         p.y += w.y * f;
       }
       p.life -= dt;
-      if (p.life <= 0 || (p.collide && map?.blocksShotAt(p.x, p.y))) this.particles.splice(i, 1);
+      if (p.life > 0 && !(p.collide && map?.blocksShotAt(p.x, p.y))) this.particles[alive++] = p;
     }
+    this.particles.length = alive;
   }
 
   _updateCasings(dt, map) {
@@ -781,17 +782,24 @@ export class Effects {
     return a;
   }
 
-  drawParticles(ctx) {
+  drawParticles(ctx, view) {
+    const left = view?.x ?? -Infinity;
+    const top = view?.y ?? -Infinity;
+    const right = view ? view.x + view.w : Infinity;
+    const bottom = view ? view.y + view.h : Infinity;
     for (const p of this.particles) {
       const t = 1 - p.life / p.maxLife;
       const s = Math.max(1, Math.round(p.size0 + (p.size1 - p.size0) * t));
+      const streakLength = p.streak > 0 ? Math.hypot(p.vx, p.vy - p.rise) * p.streak : 0;
+      const margin = Math.ceil(Math.max(s / 2, streakLength)) + 1;
+      if (p.x + margin < left || p.x - margin > right || p.y + margin < top || p.y - margin > bottom) continue;
       ctx.globalAlpha = p.fade ? p.alpha * (p.life / p.maxLife) : p.alpha;
       ctx.fillStyle = p.color;
       if (p.streak > 0) {
         // scia: pixel all'indietro lungo la velocità
         const vy = p.vy - p.rise;
         const sp = Math.hypot(p.vx, vy);
-        const len = Math.max(1, Math.round(sp * p.streak));
+        const len = Math.max(1, Math.round(streakLength));
         const ux = sp > 0 ? p.vx / sp : 0;
         const uy = sp > 0 ? vy / sp : 0;
         for (let k = 0; k < len; k++) ctx.fillRect(Math.round(p.x - ux * k), Math.round(p.y - uy * k), 1, 1);

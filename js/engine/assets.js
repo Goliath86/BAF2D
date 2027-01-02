@@ -192,9 +192,15 @@ export function drawSprite(ctx, sprite, frame, x, y, angle = 0) {
   const sh = sprite.fh * scale;
   const sx = (frame % sprite.cols) * sw;
   const sy = Math.floor(frame / sprite.cols) * sh;
+  const px = ctx.illustrated ? x : Math.round(x);
+  const py = ctx.illustrated ? y : Math.round(y);
+  if (!angle) {
+    ctx.drawImage(image, sx, sy, sw, sh, px - sprite.origin[0], py - sprite.origin[1], sprite.fw, sprite.fh);
+    return;
+  }
   ctx.save();
-  ctx.translate(ctx.illustrated ? x : Math.round(x), ctx.illustrated ? y : Math.round(y));
-  if (angle) ctx.rotate(angle);
+  ctx.translate(px, py);
+  ctx.rotate(angle);
   ctx.drawImage(image, sx, sy, sw, sh, -sprite.origin[0], -sprite.origin[1], sprite.fw, sprite.fh);
   ctx.restore();
 }

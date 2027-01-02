@@ -1050,7 +1050,7 @@ export class TileMap {
   /** Fuori mappa conta come solido. */
   isSolidTile(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= this.cols || ty >= this.rows) return true;
-    const t = this.tileAt(tx, ty);
+    const t = this.tileset.byId.get(this.tiles[ty * this.cols + tx]);
     return !!t && t.solid;
   }
 
@@ -1068,7 +1068,7 @@ export class TileMap {
    */
   blocksShotTile(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= this.cols || ty >= this.rows) return true;
-    const t = this.tileAt(tx, ty);
+    const t = this.tileset.byId.get(this.tiles[ty * this.cols + tx]);
     return !!t && t.solid && !t.shootThrough;
   }
 
@@ -1082,9 +1082,13 @@ export class TileMap {
     const y0 = Math.floor(top / s);
     const x1 = Math.floor((left + w - 1e-6) / s);
     const y1 = Math.floor((top + h - 1e-6) / s);
+    if (x0 < 0 || y0 < 0 || x1 >= this.cols || y1 >= this.rows) return true;
+    const types = this.tileset.byId;
     for (let ty = y0; ty <= y1; ty++) {
+      const row = ty * this.cols;
       for (let tx = x0; tx <= x1; tx++) {
-        if (this.isSolidTile(tx, ty) && !(allowWater && this.tileAt(tx, ty)?.terrain === 'water')) return true;
+        const tile = types.get(this.tiles[row + tx]);
+        if (tile?.solid && !(allowWater && tile.terrain === 'water')) return true;
       }
     }
     return false;

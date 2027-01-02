@@ -230,12 +230,13 @@ export class Pickups {
   // ---------- Disegno (ctx in coordinate mondo) ----------
 
   /** Piazzole dei punti fissi (sotto a tutto, anche vuote). */
-  drawPads(ctx) {
+  drawPads(ctx, visible) {
     const c = this.cfg;
     if (c.pad === false) return;
     const h = Math.floor((c.padSize ?? 12) / 2);
     ctx.fillStyle = c.padColor || 'rgba(255,211,107,0.35)';
     for (const s of this.spawners) {
+      if (visible && !visible(s)) continue;
       const x = Math.round(s.x) - h;
       const y = Math.round(s.y) - h;
       const w = h * 2;
@@ -253,12 +254,13 @@ export class Pickups {
   }
 
   /** Oggetti; "highlight" = oggetto offerto al giocatore (freccetta che oscilla sopra). */
-  draw(ctx, highlight = null) {
+  draw(ctx, highlight = null, visible) {
     const c = this.cfg;
     const blinkTime = c.blinkTime ?? 5;
     const gSprite = this.assets.sprites.get(c.grenadeSprite || 'grenade');
     const aSprite = this.assets.sprites.get(c.ammoSprite || 'ammo_box');
     for (const it of this.list) {
+      if (visible && !visible(it)) continue;
       if (it.life !== null && it.life - it.age < blinkTime && Math.floor(it.age * 8) % 2 === 0) continue;
       if (it.kind === 'ammo') {
         if (aSprite) drawSprite(ctx, aSprite, 0, it.x, it.y, 0);
